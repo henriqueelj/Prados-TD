@@ -158,16 +158,16 @@
   --text-h2: clamp(2rem, 1.35rem + 2.6vw, 3.5rem); /* 32 → 56px */
   --text-h3: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem); /* 20 → 26px */
   --text-lede: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem); /* 17 → 20px */
-  --header-h: 96px;
-  --logo-h: 52px; /* altura da ARTE visível da logo */
+  --header-h: 104px;
+  --logo-h: 60px; /* altura da ARTE visível da logo */
   --container: 1200px;
   --gutter: 48px;
   --section-y: 88px;
 }
 @media (max-width: 1099px) {
   :root {
-    --header-h: 86px;
-    --logo-h: 46px;
+    --header-h: 92px;
+    --logo-h: 52px;
   }
 }
 @media (max-width: 899px) {
@@ -178,8 +178,8 @@
 }
 @media (max-width: 639px) {
   :root {
-    --header-h: 74px;
-    --logo-h: 40px;
+    --header-h: 78px;
+    --logo-h: 44px;
     --section-y: 48px;
   }
 }
@@ -485,9 +485,6 @@
 }
 
 @media (max-width: 639px) {
-  :root {
-    --header-h: 76px;
-  }
   .header-order {
     height: 38px;
     padding-inline: 14px;
@@ -762,18 +759,6 @@
   margin-bottom: 8px;
   font-size: 18px;
   font-weight: 700;
-}
-
-/* ---- Alturas do header (logo maior) ---- */
-@media (max-width: 1099px) {
-  :root {
-    --header-h: 86px;
-  }
-}
-@media (max-width: 639px) {
-  :root {
-    --header-h: 76px;
-  }
 }
 
 /* ================= Catálogo: cards individuais com fundo pastel da fruta ================= */
@@ -1165,21 +1150,16 @@
 .social-proof ul {
   max-width: calc(var(--container) - 2 * var(--gutter));
 }
-/* logo: só a área da arte (a margem transparente do PNG fica recortada) */
-.brand-mark {
-  position: relative;
+/* logo: dimensionada só pela altura, largura automática (proporção original) */
+.brand-logo {
   display: block;
   flex: none;
-  height: var(--logo-h);
-  overflow: hidden;
-}
-.brand-mark img {
-  position: absolute;
+  width: auto;
   max-width: none;
-  object-fit: fill;
+  height: var(--logo-h);
 }
-.site-footer .brand-mark {
-  height: calc(var(--logo-h) * 1.2);
+.site-footer .brand-logo {
+  height: calc(var(--logo-h) * 1.1);
 }
 .footer-logo-plate {
   padding: 16px 22px;

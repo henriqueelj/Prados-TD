@@ -3,6 +3,7 @@ import catalogRight from "@/assets/illustrations/catalog-right.svg";
 import groupLaranja from "@/assets/illustrations/group-laranja.svg";
 import groupNovos from "@/assets/illustrations/group-novos.svg";
 import copoSuco from "@/assets/copo-suco.webp";
+import logoPrados from "@/assets/logo-prados.png";
 import hero from "@/assets/illustrations/hero.svg";
 import process from "@/assets/illustrations/process.svg";
 
@@ -94,10 +95,9 @@ const ratings: Record<"google" | "ifood" | "ninetynine", Rating> = {
 export const site = {
   name: "Prados Sucos Naturais",
   slogan: "Do pomar ao seu copo",
-  logo: "/images/logo.png",
-  // Enquadramento da arte dentro do PNG (px). O logo atual não tem margem transparente; se trocar por um
-  // arquivo com margem, ajuste x/y/width/height para a área visível.
-  logoArt: { imageWidth: 530, imageHeight: 208, x: 0, y: 0, width: 530, height: 208 },
+  // Logo original, sem redimensionar nem comprimir (src/assets/logo-prados.png, 1780×699)
+  logo: logoPrados,
+  logoSize: { width: 1780, height: 699 },
   // Preencher quando houver (todos opcionais; vazio = não aparece no site):
   url: "", // ex.: 'https://www.seudominio.com.br' (ativa canonical, og:url e og:image)
   city: address.city,

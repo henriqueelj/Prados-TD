@@ -275,12 +275,16 @@ describe("Ilustrações sketch e faixas de foto", () => {
     expect(style).toContain(site.bands.orchard.focus.mobile);
   });
 
-  it("a logo mantém o arquivo original e só recorta a margem transparente por CSS", () => {
+  it("a logo usa o arquivo original, sem recorte nem largura fixa (dimensiona pela altura)", () => {
     const root = dom(renderToStaticMarkup(<BrandLogo />));
-    const img = root.querySelector("img");
-    expect(img?.getAttribute("src")).toBe("/images/logo.png");
+    const img = root.querySelector("img.brand-logo");
+    expect(img?.getAttribute("src")).toBe(site.logo);
+    expect(site.logo).toMatch(/logo-prados/);
     expect(img?.getAttribute("alt")).toBe("Prados Sucos Naturais");
-    expect(root.querySelector(".brand-mark")?.getAttribute("style")).toContain("aspect-ratio");
+    expect(img?.getAttribute("width")).toBe("1780");
+    expect(img?.getAttribute("height")).toBe("699");
+    expect(img?.getAttribute("style")).toBeNull();
+    expect(root.querySelector(".brand-mark")).toBeNull();
   });
 });
 
