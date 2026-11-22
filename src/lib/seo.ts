@@ -17,7 +17,7 @@ type HeadInput = {
 export function pageHead({ title, description, path, fullTitle }: HeadInput) {
   const fullTitleText = fullTitle ? title : `${title} | ${site.name}`;
   const url = absoluteUrl(path);
-  const imageUrl = absoluteUrl(site.hero.image.src);
+  const imageUrl = absoluteUrl(site.ogImage.src);
   return {
     meta: [
       { title: fullTitleText },
@@ -34,7 +34,7 @@ export function pageHead({ title, description, path, fullTitle }: HeadInput) {
       ...(imageUrl
         ? [
             { property: "og:image", content: imageUrl },
-            { property: "og:image:alt", content: site.hero.image.alt },
+            { property: "og:image:alt", content: site.ogImage.alt },
             { name: "twitter:image", content: imageUrl },
           ]
         : []),
@@ -45,7 +45,7 @@ export function pageHead({ title, description, path, fullTitle }: HeadInput) {
 
 /** JSON-LD LocalBusiness só com os campos preenchidos. */
 export function localBusinessJsonLd(): Record<string, unknown> {
-  const imageUrl = absoluteUrl(site.hero.image.src);
+  const imageUrl = absoluteUrl(site.ogImage.src);
   return {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",

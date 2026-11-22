@@ -956,25 +956,6 @@
 .hero-secondary:hover {
   background: var(--card);
 }
-.hero-art {
-  position: relative;
-  /* a foto tem fundo branco: multiply faz o branco virar o off-white da página */
-  mix-blend-mode: multiply;
-}
-.hero-art > img {
-  display: block;
-  width: 100%;
-  max-width: 640px;
-  height: auto;
-  margin-left: auto;
-}
-.illustration-hero {
-  position: absolute;
-  bottom: -2%;
-  left: -2%;
-  width: 36%;
-  pointer-events: none;
-}
 
 /* ---- Ilustrações sketch (sem src o slot não renderiza nada) ---- */
 .illustration img {
@@ -1093,13 +1074,6 @@
   .hero-actions {
     justify-content: center;
   }
-  .hero-art > img {
-    margin-inline: auto;
-    max-width: 520px;
-  }
-  .illustration-hero {
-    width: 30%;
-  }
   .split-block .illustration {
     order: 2;
     max-width: 440px;
@@ -1130,9 +1104,6 @@
   }
   .photo-band {
     height: clamp(440px, 72vh, 560px);
-  }
-  .illustration-hero {
-    width: 34%;
   }
 }
 .eyebrow + h1,
@@ -1530,4 +1501,44 @@
   font-weight: 800;
   letter-spacing: -0.01em;
   line-height: 1;
+}
+
+/* ---- Hero: copo ilustrado (principal) com o galho encostado atrás dele ---- */
+.hero-art {
+  --copo-h: clamp(260px, 26vw, 400px); /* ~ altura do bloco título + subtexto */
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.hero-copo {
+  position: relative;
+  line-height: 0;
+}
+.hero-copo > img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: auto;
+  height: var(--copo-h);
+}
+/* galho: mesma ilustração, agora saindo de trás do copo (traço e escala combinam) */
+.illustration-hero {
+  position: absolute;
+  z-index: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--copo-h) * 0.68);
+  transform: translateX(-72%);
+  pointer-events: none;
+}
+@media (max-width: 899px) {
+  .hero-art {
+    --copo-h: clamp(220px, 58vw, 300px);
+    justify-content: center;
+  }
+  .illustration-hero {
+    width: calc(var(--copo-h) * 0.58);
+    transform: translateX(-62%);
+  }
 }

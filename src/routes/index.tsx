@@ -54,14 +54,16 @@ function Index() {
             </div>
           </div>
           <div className="hero-art parallax">
-            <IllustrationSlot name="hero" />
-            <img
-              src={hero.image.src}
-              alt={hero.image.alt}
-              width={hero.image.width}
-              height={hero.image.height}
-              fetchPriority="high"
-            />
+            <div className="hero-copo">
+              <IllustrationSlot name="hero" />
+              <img
+                src={hero.image.src}
+                alt={hero.image.alt}
+                width={hero.image.width}
+                height={hero.image.height}
+                fetchPriority="high"
+              />
+            </div>
           </div>
         </section>
       </div>

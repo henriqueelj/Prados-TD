@@ -2,6 +2,7 @@ import catalogLeft from "@/assets/illustrations/catalog-left.svg";
 import catalogRight from "@/assets/illustrations/catalog-right.svg";
 import groupLaranja from "@/assets/illustrations/group-laranja.svg";
 import groupNovos from "@/assets/illustrations/group-novos.svg";
+import copoSuco from "@/assets/copo-suco.webp";
 import hero from "@/assets/illustrations/hero.svg";
 import process from "@/assets/illustrations/process.svg";
 
@@ -138,12 +139,13 @@ export const site = {
       "Suco de laranja de 300 ml a 5 litros para o seu restaurante: padronização e menos trabalho na cozinha.",
     restaurantCta: "Sou restaurante",
     buyCta: "Quero comprar",
-    image: image(
-      "hero-laranja-folha.webp",
-      "Laranja inteira com folha verde e gotas de água, sobre fundo branco",
-      1536,
-      1024,
-    ),
+    // Ilustração do copo (src/assets/copo-suco.webp, fundo transparente)
+    image: {
+      src: copoSuco,
+      alt: "Ilustração de um copo de suco de laranja com uma fatia de laranja e folhas ao lado",
+      width: 687,
+      height: 760,
+    } as SiteImage,
   },
   categories: [
     {
@@ -269,6 +271,13 @@ export const site = {
     // avaliações: sem ilustração
     reviews: { src: "", alt: "" },
   } as Record<IllustrationKey, Illustration>,
+  // Imagem de compartilhamento (og:image / JSON-LD): a foto da laranja, que fica em public/images/.
+  ogImage: image(
+    "hero-laranja-folha.webp",
+    "Laranja inteira com folha verde e gotas de água, sobre fundo branco",
+    1536,
+    1024,
+  ),
   // Cabeçalho do catálogo (home e /produtos)
   catalogHeader: {
     eyebrow: "NOSSO CATÁLOGO",
