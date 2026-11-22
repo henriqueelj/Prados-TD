@@ -9,6 +9,9 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
+        prados: "rounded-full bg-primary text-primary-foreground hover:bg-primary/85 transition-all duration-250 hover:-translate-y-0.5 shadow-none",
+        quiet: "rounded-full text-foreground hover:text-primary hover:bg-transparent shadow-none",
+        whatsapp: "rounded-full bg-support text-support-foreground hover:bg-support/90 shadow-soft",
         default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:
@@ -18,6 +21,7 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
+        pill: "h-14 px-7 text-sm font-semibold",
         default: "h-9 px-4 py-2",
         sm: "h-8 rounded-md px-3 text-xs",
         lg: "h-10 rounded-md px-8",

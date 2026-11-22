@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## App conventions
+- Keep editable brand copy, contact links, navigation and image references in `src/lib/site-config.ts`; semantic visual tokens belong in `src/styles.css` so content and theme changes stay centralized.
+- Use the shared Prados header on content pages and TanStack file routes for navigation; the initial home delivery contains only the requested hero and highlights.
