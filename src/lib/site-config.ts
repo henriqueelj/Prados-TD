@@ -95,9 +95,9 @@ export const site = {
   name: "Prados Sucos Naturais",
   slogan: "Do pomar ao seu copo",
   logo: "/images/logo.png",
-  // Área da arte dentro do PNG (px): o arquivo tem margem transparente. Se trocar por um logo sem
-  // margens, use x: 0, y: 0 e width/height iguais a size.
-  logoArt: { size: 64, x: 2, y: 20, width: 60, height: 24 },
+  // Enquadramento da arte dentro do PNG (px). O logo atual não tem margem transparente; se trocar por um
+  // arquivo com margem, ajuste x/y/width/height para a área visível.
+  logoArt: { imageWidth: 530, imageHeight: 208, x: 0, y: 0, width: 530, height: 208 },
   // Preencher quando houver (todos opcionais; vazio = não aparece no site):
   url: "", // ex.: 'https://www.seudominio.com.br' (ativa canonical, og:url e og:image)
   city: address.city,
