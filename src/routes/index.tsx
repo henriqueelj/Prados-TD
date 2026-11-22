@@ -26,6 +26,24 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+/** Foto da mesa (ou, se você preencher site.illustrations.restaurants, a sua ilustração). */
+function RestaurantsVisual() {
+  const photo = site.restaurantsPhoto;
+  if (site.illustrations.restaurants.src) return <IllustrationSlot name="restaurants" />;
+  return (
+    <figure className="restaurants-visual">
+      <img
+        src={photo.src}
+        alt={photo.alt}
+        width={photo.width}
+        height={photo.height}
+        loading="lazy"
+        decoding="async"
+      />
+    </figure>
+  );
+}
+
 function Index() {
   const { hero, home } = site;
   const ratings = getRatings();
@@ -34,47 +52,52 @@ function Index() {
   return (
     <PageShell>
       {/* 1. Hero */}
-      <section className="hero" aria-labelledby="hero-title">
-        <div className="hero-copy fade-in">
-          <p className="eyebrow">{hero.eyebrow}</p>
-          <h1 id="hero-title">
-            {hero.title} <span>{hero.accent}</span>
-          </h1>
-          <p className="hero-subtitle">{hero.subtitle}</p>
-          <div className="hero-actions">
-            <Button asChild variant="prados" size="pill">
-              <Link to="/restaurantes">
-                {hero.restaurantCta}
-                <ArrowRight aria-hidden="true" />
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="pill" className="hero-secondary">
-              <Link to="/produtos">{hero.buyCta}</Link>
-            </Button>
+      <div className="band band-plain">
+        <section className="hero" aria-labelledby="hero-title">
+          <div className="hero-copy fade-in">
+            <p className="eyebrow">{hero.eyebrow}</p>
+            <h1 id="hero-title">
+              {hero.title} <span>{hero.accent}</span>
+            </h1>
+            <p className="hero-subtitle">{hero.subtitle}</p>
+            <div className="hero-actions">
+              <Button asChild variant="prados" size="pill">
+                <Link to="/restaurantes">
+                  {hero.restaurantCta}
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="pill" className="hero-secondary">
+                <Link to="/produtos">{hero.buyCta}</Link>
+              </Button>
+            </div>
           </div>
-        </div>
-        <div className="hero-art parallax">
-          <img
-            src={hero.image.src}
-            alt={hero.image.alt}
-            width={hero.image.width}
-            height={hero.image.height}
-            fetchPriority="high"
-          />
-        </div>
-      </section>
+          <div className="hero-art parallax">
+            <IllustrationSlot name="hero" />
+            <img
+              src={hero.image.src}
+              alt={hero.image.alt}
+              width={hero.image.width}
+              height={hero.image.height}
+              fetchPriority="high"
+            />
+          </div>
+        </section>
+      </div>
 
       {/* 2. Prova social (nota real do Google) -> leva às avaliações */}
       {ratings.length > 0 && (
-        <section className="social-proof" aria-label="Avaliações dos clientes">
-          <ul>
-            {ratings.map((entry) => (
-              <li key={entry.id}>
-                <RatingBadge entry={entry} href="#avaliacoes" />
-              </li>
-            ))}
-          </ul>
-        </section>
+        <div className="band band-plain">
+          <section className="social-proof" aria-label="Avaliações dos clientes">
+            <ul>
+              {ratings.map((entry) => (
+                <li key={entry.id}>
+                  <RatingBadge entry={entry} href="#avaliacoes" />
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
       )}
 
       {/* 3. Catálogo: cards individuais por sabor */}
@@ -120,7 +143,7 @@ function Index() {
       {/* 6. Para restaurantes */}
       <div className="band band-alt">
         <section className="section split-block split-reverse" aria-labelledby="restaurants-title">
-          <IllustrationSlot name="restaurants" />
+          <RestaurantsVisual />
           <div className="split-text">
             <p className="eyebrow">{restaurants.eyebrow}</p>
             <h2 id="restaurants-title" className="section-title">
@@ -149,7 +172,7 @@ function Index() {
       <ReviewsSection variant="home" />
 
       {/* 8. Segunda faixa: café da manhã + CTA final */}
-      <PhotoBand name="breakfast" panel>
+      <PhotoBand name="breakfast">
         <h2 className="photo-band-title">{home.finalCta.title}</h2>
         <p>{home.finalCta.text}</p>
         <Button asChild variant="prados" size="pill">

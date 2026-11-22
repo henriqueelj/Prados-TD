@@ -1,8 +1,8 @@
 import { site, type IllustrationKey } from "@/lib/site-config";
 
 /**
- * Espaço reservado para ilustração. Com src vazio em site.illustrations, mostra uma forma
- * decorativa suave (aria-hidden); preenchendo src, a imagem ocupa o mesmo espaço, sem mexer no layout.
+ * Espaço para ilustração (sketch). Sem src em site.illustrations não renderiza nada (espaço negativo):
+ * nunca uma forma abstrata. Ilustrações decorativas têm alt vazio e ficam escondidas de leitores de tela.
  */
 export function IllustrationSlot({
   name,
@@ -12,14 +12,11 @@ export function IllustrationSlot({
   className?: string;
 }) {
   const item = site.illustrations[name];
+  if (!item.src) return null;
   const classes = ["illustration", `illustration-${name}`, className].filter(Boolean).join(" ");
   return (
-    <div className={classes}>
-      {item.src ? (
-        <img src={item.src} alt={item.alt} loading="lazy" decoding="async" />
-      ) : (
-        <div className="illustration-blob" aria-hidden="true" />
-      )}
+    <div className={classes} aria-hidden={item.alt ? undefined : true}>
+      <img src={item.src} alt={item.alt} loading="lazy" decoding="async" />
     </div>
   );
 }

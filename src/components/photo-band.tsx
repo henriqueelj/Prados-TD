@@ -4,15 +4,16 @@ import { site } from "@/lib/site-config";
 type Props = {
   /** Qual foto de site.bands. */
   name: "orchard" | "breakfast";
-  /** true = texto sobre painel translúcido em Forest Green (para fotos claras/ocupadas). */
-  panel?: boolean;
   /** Foto repetida na página: decorativa para leitores de tela. */
   decorative?: boolean;
   children: ReactNode;
 };
 
-/** Faixa de foto em largura total, com gradiente Forest Green para garantir o contraste do texto. */
-export function PhotoBand({ name, panel = false, decorative = false, children }: Props) {
+/**
+ * Faixa de foto em largura total. A foto fica com as cores naturais (sem camada de cor por cima);
+ * o texto vai num painel sólido e opaco em Forest Green, de tamanho moderado.
+ */
+export function PhotoBand({ name, decorative = false, children }: Props) {
   const band = site.bands[name];
   return (
     <section
@@ -29,10 +30,7 @@ export function PhotoBand({ name, panel = false, decorative = false, children }:
         loading="lazy"
         decoding="async"
       />
-      <div className="photo-band-overlay" aria-hidden="true" />
-      <div className={panel ? "photo-band-content photo-band-panel" : "photo-band-content"}>
-        {children}
-      </div>
+      <div className="photo-band-panel">{children}</div>
     </section>
   );
 }

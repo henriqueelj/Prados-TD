@@ -9,6 +9,7 @@ import {
   SheetDescription,
   SheetClose,
 } from "@/components/ui/sheet";
+import { BrandLogo } from "@/components/brand-logo";
 import { site } from "@/lib/site-config";
 import { whatsappLink } from "@/lib/whatsapp";
 
@@ -17,7 +18,7 @@ export function PradosHeader() {
     <header className="site-header">
       <div className="header-inner">
         <Link to="/" aria-label="Prados — início" className="min-w-0">
-          <img className="brand-logo" src={site.logo} alt={site.name} width="54" height="54" />
+          <BrandLogo />
         </Link>
         <nav className="desktop-nav" aria-label="Menu principal">
           {site.navigation.map((item) => (
@@ -54,7 +55,7 @@ export function PradosHeader() {
             </SheetTrigger>
             <SheetContent>
               <SheetTitle>
-                <img className="brand-logo" src={site.logo} alt={site.name} />
+                <BrandLogo />
               </SheetTitle>
               <SheetDescription className="sr-only">Menu de navegação da Prados</SheetDescription>
               <nav className="mt-12 flex flex-col gap-7" aria-label="Menu móvel">

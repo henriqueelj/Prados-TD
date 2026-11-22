@@ -1,4 +1,5 @@
 import { getRating, type PlatformId, type RatingEntry } from "@/lib/ratings";
+import { ratingExamples, reviewExamples } from "@/lib/review-examples";
 import { site, type Review } from "@/lib/site-config";
 
 export type PlatformCard = {
@@ -43,8 +44,8 @@ export function getPlatformCards(): PlatformCard[] {
         link: linkFor(id),
       };
     }
-    if (site.reviewsPrototype && id !== "google") {
-      const sample = site.ratingExamples[id];
+    if (site.reviewsPrototype && ratingExamples && id !== "google") {
+      const sample = ratingExamples[id];
       const entry: RatingEntry = {
         id,
         where: WHERE[id],
@@ -71,5 +72,5 @@ export function getPlatformCards(): PlatformCard[] {
 export function getVisibleReviews(): Review[] {
   const real = site.reviews.filter((review) => review.example !== true);
   if (real.length > 0) return real;
-  return site.reviewsPrototype ? site.reviews.filter((review) => review.example === true) : [];
+  return site.reviewsPrototype ? reviewExamples : [];
 }

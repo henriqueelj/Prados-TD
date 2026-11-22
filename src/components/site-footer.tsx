@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { BrandLogo } from "@/components/brand-logo";
 import { RatingBadge } from "@/components/rating-badge";
 import { getRating } from "@/lib/ratings";
 import { site } from "@/lib/site-config";
@@ -11,7 +12,7 @@ export function SiteFooter() {
       <div className="footer-inner">
         <div className="footer-brand">
           <Link to="/" aria-label="Prados — início" className="footer-logo-plate">
-            <img className="brand-logo" src={site.logo} alt={site.name} width="54" height="54" />
+            <BrandLogo />
           </Link>
           <p>{site.slogan}</p>
           {google && <RatingBadge entry={google} compact />}

@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { BrandLogo } from "@/components/brand-logo";
 import { IllustrationSlot } from "@/components/illustration-slot";
 import { JuiceGrid } from "@/components/juice-grid";
 import { PhotoBand } from "@/components/photo-band";
@@ -164,45 +165,85 @@ describe("Catálogo (grid de sucos)", () => {
   });
 });
 
-describe("Ilustrações e faixa do pomar", () => {
-  const keys = [
+describe("Ilustrações sketch e faixas de foto", () => {
+  const filled = [
+    "hero",
     "process",
-    "restaurants",
-    "reviews",
-    "flavorsFill",
     "catalogLeft",
     "catalogRight",
     "groupLaranja",
     "groupNovos",
   ] as const;
+  const empty = ["restaurants", "reviews"] as const;
 
-  it("os 8 slots existem e começam vazios", () => {
-    for (const key of keys) {
-      expect(site.illustrations[key]).toEqual({ src: "", alt: "" });
+  it("as 6 ilustrações sketch estão ligadas e são decorativas (alt vazio)", () => {
+    for (const key of filled) {
+      expect(site.illustrations[key].src).toMatch(/\.svg/);
+      expect(site.illustrations[key].alt).toBe("");
     }
   });
 
-  it("slot vazio mostra forma decorativa aria-hidden, sem texto nem imagem", () => {
-    for (const key of keys) {
+  it("slot decorativo: imagem com alt vazio e aria-hidden", () => {
+    for (const key of filled) {
       const root = dom(renderToStaticMarkup(<IllustrationSlot name={key} />));
-      expect(root.querySelector("img")).toBeNull();
-      expect(root.querySelector('[aria-hidden="true"]')).not.toBeNull();
-      expect(root.textContent).toBe("");
+      expect(root.querySelector("img")?.getAttribute("alt")).toBe("");
+      expect(root.querySelector(".illustration")?.getAttribute("aria-hidden")).toBe("true");
     }
   });
 
-  it("slot preenchido mostra a imagem no lugar da forma", () => {
+  it("slot sem src não renderiza nada (nunca uma forma abstrata)", () => {
+    for (const key of empty) {
+      expect(site.illustrations[key].src).toBe("");
+      expect(renderToStaticMarkup(<IllustrationSlot name={key} />)).toBe("");
+    }
     const saved = { ...site.illustrations.process };
-    site.illustrations.process = { src: "/images/illustrations/processo.svg", alt: "Laranja" };
+    site.illustrations.process = { src: "", alt: "" };
     try {
-      const root = dom(renderToStaticMarkup(<IllustrationSlot name="process" />));
-      const img = root.querySelector("img");
-      expect(img?.getAttribute("src")).toBe("/images/illustrations/processo.svg");
-      expect(img?.getAttribute("alt")).toBe("Laranja");
-      expect(root.querySelector(".illustration-blob")).toBeNull();
+      expect(renderToStaticMarkup(<IllustrationSlot name="process" />)).toBe("");
     } finally {
       site.illustrations.process = saved;
     }
+  });
+
+  it("slot preenchido com arquivo do usuário mostra a imagem no lugar", () => {
+    const saved = { ...site.illustrations.restaurants };
+    site.illustrations.restaurants = { src: "/images/illustrations/meu.svg", alt: "Mesa" };
+    try {
+      const root = dom(renderToStaticMarkup(<IllustrationSlot name="restaurants" />));
+      expect(root.querySelector("img")?.getAttribute("src")).toBe("/images/illustrations/meu.svg");
+      expect(root.querySelector("img")?.getAttribute("alt")).toBe("Mesa");
+      expect(root.querySelector(".illustration")?.hasAttribute("aria-hidden")).toBe(false);
+    } finally {
+      site.illustrations.restaurants = saved;
+    }
+  });
+
+  it("os SVGs sketch são pequenos (< 9 KB)", async () => {
+    const { readFileSync } = await import("node:fs");
+    for (const name of [
+      "hero",
+      "process",
+      "catalog-left",
+      "catalog-right",
+      "group-laranja",
+      "group-novos",
+    ]) {
+      const size = readFileSync(`src/assets/illustrations/${name}.svg`).byteLength;
+      expect(size).toBeLessThan(9 * 1024);
+    }
+  });
+
+  it("faixa de foto: sem overlay/gradiente de cor; painel Forest sólido com o conteúdo", () => {
+    const root = dom(
+      renderToStaticMarkup(
+        <PhotoBand name="orchard">
+          <h2>Título</h2>
+        </PhotoBand>,
+      ),
+    );
+    expect(root.querySelector(".photo-band-overlay")).toBeNull();
+    expect(root.querySelector(".photo-band-panel h2")?.textContent).toBe("Título");
+    expect(root.querySelectorAll(".photo-band > *")).toHaveLength(2); // foto + painel
   });
 
   it("faixa do pomar: srcset, tamanho, lazy, alt e foco configurável", () => {
@@ -223,6 +264,14 @@ describe("Ilustrações e faixa do pomar", () => {
     const style = root.querySelector(".photo-band")?.getAttribute("style") ?? "";
     expect(style).toContain(site.bands.orchard.focus.desktop);
     expect(style).toContain(site.bands.orchard.focus.mobile);
+  });
+
+  it("a logo mantém o arquivo original e só recorta a margem transparente por CSS", () => {
+    const root = dom(renderToStaticMarkup(<BrandLogo />));
+    const img = root.querySelector("img");
+    expect(img?.getAttribute("src")).toBe("/images/logo.png");
+    expect(img?.getAttribute("alt")).toBe("Prados Sucos Naturais");
+    expect(root.querySelector(".brand-mark")?.getAttribute("style")).toContain("aspect-ratio");
   });
 });
 
@@ -280,8 +329,14 @@ describe("Páginas", () => {
     const groups = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
     expect(groups).toContain("Suco de laranja");
     expect(groups).toContain("Novos sabores");
-    // 2 cantos do cabeçalho + 2 grupos + 2 preenchimentos de fileira + como fazemos + restaurantes + avaliações
-    expect(document.querySelectorAll(".illustration").length).toBe(9);
+    // hero + 2 cantos do cabeçalho + 2 grupos + como fazemos (sem ilustração em avaliações)
+    expect(document.querySelectorAll(".illustration").length).toBe(6);
+    expect(document.querySelector(".illustration-blob")).toBeNull();
+    expect(document.querySelector(".juice-fill")).toBeNull();
+    // "Para restaurantes": foto no lugar do bloco abstrato
+    expect(document.querySelector(".restaurants-visual img")?.getAttribute("alt")).toBe(
+      site.restaurantsPhoto.alt,
+    );
   });
 });
 
@@ -346,23 +401,13 @@ describe("Abas e distribuição do grid", () => {
     expect(tabs()[1]?.getAttribute("aria-selected")).toBe("true");
   });
 
-  it("célula vazia no fim da fileira vira espaço de ilustração (nunca buraco)", () => {
+  it("linhas incompletas não usam células de preenchimento (centralizadas por CSS)", () => {
     const root = dom(renderToStaticMarkup(<JuiceGrid mode="catalog" />));
     const [orange, novos] = Array.from(root.querySelectorAll(".juice-group"));
-    // laranja: 5 itens -> 1 vazia em 3 colunas e 1 vazia em 2 colunas
-    const f1 = orange?.querySelectorAll(".juice-fill") ?? [];
-    expect(f1).toHaveLength(1);
-    expect(f1[0]?.getAttribute("data-wide")).toBe("1");
-    expect(f1[0]?.getAttribute("data-narrow")).toBe("1");
-    // novos sabores: 2 itens -> 1 vazia em 3 colunas e nenhuma em 2 colunas
-    const f2 = novos?.querySelectorAll(".juice-fill") ?? [];
-    expect(f2).toHaveLength(1);
-    expect(f2[0]?.getAttribute("data-wide")).toBe("1");
-    expect(f2[0]?.getAttribute("data-narrow")).toBe("0");
-    // o preenchimento reaproveita o IllustrationSlot (chave própria)
-    expect(f1[0]?.querySelector(".illustration-flavorsFill")).not.toBeNull();
-    // a célula de fruta mantém o acento
-    expect(f2[0]?.getAttribute("data-fruit")).toBe("goiaba");
+    expect(orange?.querySelectorAll(".juice-cell")).toHaveLength(5);
+    expect(novos?.querySelectorAll(".juice-cell")).toHaveLength(2);
+    expect(root.querySelector(".juice-fill")).toBeNull();
+    expect(root.querySelector(".illustration-blob")).toBeNull();
   });
 
   it("cada suco recebe o acento da sua fruta", () => {

@@ -1,3 +1,10 @@
+import catalogLeft from "@/assets/illustrations/catalog-left.svg";
+import catalogRight from "@/assets/illustrations/catalog-right.svg";
+import groupLaranja from "@/assets/illustrations/group-laranja.svg";
+import groupNovos from "@/assets/illustrations/group-novos.svg";
+import hero from "@/assets/illustrations/hero.svg";
+import process from "@/assets/illustrations/process.svg";
+
 /**
  * Conteúdo editável do site. Campos com string vazia ('') são "dados ainda não
  * informados": nenhum componente os renderiza enquanto estiverem vazios, e o
@@ -27,10 +34,10 @@ export type Product = {
 };
 
 export type IllustrationKey =
+  | "hero"
   | "process"
   | "restaurants"
   | "reviews"
-  | "flavorsFill"
   | "catalogLeft"
   | "catalogRight"
   | "groupLaranja"
@@ -93,6 +100,9 @@ export const site = {
   name: "Prados Sucos Naturais",
   slogan: "Do pomar ao seu copo",
   logo: "/images/logo.png",
+  // Área da arte dentro do PNG (px): o arquivo tem margem transparente. Se trocar por um logo sem
+  // margens, use x: 0, y: 0 e width/height iguais a size.
+  logoArt: { size: 64, x: 2, y: 20, width: 60, height: 24 },
   // Preencher quando houver (todos opcionais; vazio = não aparece no site):
   url: "", // ex.: 'https://www.seudominio.com.br' (ativa canonical, og:url e og:image)
   city: address.city,
@@ -179,7 +189,7 @@ export const site = {
       image: image(
         "sucos/laranja-300ml.webp",
         "Garrafa de suco de laranja Prados, 300 ml",
-        224,
+        225,
         652,
       ),
       imageScale: 0.72,
@@ -204,7 +214,7 @@ export const site = {
       image: image(
         "sucos/laranja-2l.webp",
         "Garrafa de suco de laranja Prados, 2 litros",
-        282,
+        283,
         774,
       ),
       imageScale: 0.92,
@@ -219,7 +229,7 @@ export const site = {
       image: image(
         "sucos/laranja-3-2l.webp",
         "Garrafa de suco de laranja Prados, 3,2 litros",
-        292,
+        293,
         770,
       ),
       imageScale: 0.97,
@@ -234,7 +244,7 @@ export const site = {
       image: image(
         "sucos/laranja-5l.webp",
         "Garrafão de suco de laranja Prados, 5 litros",
-        372,
+        376,
         771,
       ),
       imageScale: 1,
@@ -246,7 +256,7 @@ export const site = {
       name: "Suco de goiaba",
       size: "1 litro",
       price: 20.25,
-      image: image("sucos/goiaba-1l.webp", "Garrafa de suco de goiaba Prados, 1 litro", 210, 719),
+      image: image("sucos/goiaba-1l.webp", "Garrafa de suco de goiaba Prados, 1 litro", 213, 719),
       imageScale: 0.84,
     },
     {
@@ -256,7 +266,7 @@ export const site = {
       name: "Suco de caju",
       size: "1 litro",
       price: 20.25,
-      image: image("sucos/caju-1l.webp", "Garrafa de suco de caju Prados, 1 litro", 212, 720),
+      image: image("sucos/caju-1l.webp", "Garrafa de suco de caju Prados, 1 litro", 214, 719),
       imageScale: 0.84,
     },
   ] as Product[],
@@ -264,21 +274,27 @@ export const site = {
     label: "Preços de delivery (iFood e 99)",
     wholesaleNote: "Tabela de atacado para restaurantes sob consulta",
   },
-  // Espaços para ilustrações (vazio = forma decorativa suave). Coloque o arquivo em public/images/illustrations/
-  // e informe o caminho em src (ex.: "/images/illustrations/processo.svg") e um alt descritivo.
+  // Ilustrações sketch (src/assets/illustrations/*.svg, decorativas: alt vazio). Para trocar por arquivos
+  // seus, aponte src para outro arquivo (ex.: "/images/illustrations/minha.svg"). src vazio = o slot
+  // não renderiza nada (espaço negativo) — nunca uma forma abstrata.
   illustrations: {
-    process: { src: "", alt: "" },
+    hero: { src: hero, alt: "" },
+    process: { src: process, alt: "" },
+    catalogLeft: { src: catalogLeft, alt: "" },
+    catalogRight: { src: catalogRight, alt: "" },
+    groupLaranja: { src: groupLaranja, alt: "" },
+    groupNovos: { src: groupNovos, alt: "" },
+    // "Para restaurantes": com src vazio usa a foto de site.restaurantsPhoto; preenchido, mostra a sua ilustração
     restaurants: { src: "", alt: "" },
-    // decora a seção de avaliações
+    // avaliações: sem ilustração
     reviews: { src: "", alt: "" },
-    // Catálogo: cantos do cabeçalho da seção (esquerda e direita), perto de cada grupo de sabores,
-    // e a célula vazia no fim de uma fileira do grid (quadrada). Estilo sketch/cartoon.
-    catalogLeft: { src: "", alt: "" },
-    catalogRight: { src: "", alt: "" },
-    groupLaranja: { src: "", alt: "" },
-    groupNovos: { src: "", alt: "" },
-    flavorsFill: { src: "", alt: "" },
   } as Record<IllustrationKey, Illustration>,
+  restaurantsPhoto: image(
+    "restaurantes.webp",
+    "Jarra e copo de suco de laranja sobre mesa de madeira, com pão fatiado e hortelã",
+    718,
+    660,
+  ),
   // Cabeçalho do catálogo (home e /produtos)
   catalogHeader: {
     eyebrow: "NOSSO CATÁLOGO",
@@ -288,67 +304,13 @@ export const site = {
       "Sucos naturais em vários tamanhos, para a sua mesa, o seu balcão e o seu restaurante.",
   },
   // ======== AVALIAÇÕES ========
-  // MODO PROTÓTIPO: enquanto true e sem comentários reais, a seção mostra dados FICTÍCIOS de exemplo,
-  // sempre com o selo "Exemplo (protótipo)". ANTES DE PUBLICAR: defina como false.
-  reviewsPrototype: true,
-  // Comentários. Itens com example: true são fictícios (só aparecem no modo protótipo). Se houver
-  // algum comentário real (sem example), só os reais são exibidos. Para publicar: apague os de exemplo
-  // e cadastre os reais (texto exato, autor como na plataforma, nota, data opcional, link opcional).
-  reviews: [
-    {
-      id: "ex-google-1",
-      platform: "google",
-      author: "Cliente exemplo",
-      rating: 5,
-      text: "Suco geladinho e saboroso. Chegou bem embalado.",
-      example: true,
-    },
-    {
-      id: "ex-google-2",
-      platform: "google",
-      author: "Cliente exemplo",
-      rating: 4,
-      text: "Ótimo para o dia a dia, a garrafa de 1 litro rende bastante.",
-      example: true,
-    },
-    {
-      id: "ex-ifood-1",
-      platform: "ifood",
-      author: "Cliente exemplo",
-      rating: 5,
-      text: "Atendimento educado e entrega no prazo.",
-      example: true,
-    },
-    {
-      id: "ex-ifood-2",
-      platform: "ifood",
-      author: "Cliente exemplo",
-      rating: 5,
-      text: "Gostei do sabor de goiaba, vou pedir de novo.",
-      example: true,
-    },
-    {
-      id: "ex-99-1",
-      platform: "ninetynine",
-      author: "Cliente exemplo",
-      rating: 4,
-      text: "Bom para servir no restaurante, o pessoal gostou.",
-      example: true,
-    },
-    {
-      id: "ex-99-2",
-      platform: "ninetynine",
-      author: "Cliente exemplo",
-      rating: 5,
-      text: "Preço justo e suco bem gostoso.",
-      example: true,
-    },
-  ] as Review[],
-  // Notas FICTÍCIAS de exemplo (só no modo protótipo e só quando site.ratings.<plataforma> estiver vazio)
-  ratingExamples: {
-    ifood: { rating: 4.8, count: 120 },
-    ninetynine: { rating: 4.7, count: 85 },
-  },
+  // MODO PROTÓTIPO (só para demonstração): quando true, e apenas fora de produção, a seção usa os dados
+  // FICTÍCIOS de src/lib/review-examples.ts, sempre com selo. Em builds de produção esses dados nem
+  // entram no bundle. Mantenha false.
+  reviewsPrototype: false,
+  // Comentários REAIS (texto exato, autor como na plataforma, nota, data opcional, link opcional).
+  // Vazio = a seção mostra só os cards-resumo reais, os temas e o endereço.
+  reviews: [] as Review[],
   // Temas citados nas avaliações do Google (REAL, fonte: Google, coletado em 2026-11-22)
   reviewThemes: [
     { label: "suco de laranja", count: 4 },
@@ -361,7 +323,6 @@ export const site = {
     title: "O que dizem nossos clientes",
     subtitle: "Notas das plataformas e comentários de quem já pediu.",
     themesCaption: "Temas citados nas avaliações do Google",
-    exampleBadge: "Exemplo (protótipo)",
     googleLink: "Ver no Google Maps",
     platforms: { google: "Google", ifood: "iFood", ninetynine: "99" },
   },

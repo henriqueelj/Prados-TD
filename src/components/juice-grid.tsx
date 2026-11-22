@@ -77,24 +77,6 @@ function JuiceActions({ product }: { product: Product }) {
   );
 }
 
-/** Células vazias no fim de uma fileira (3 colunas no desktop, 2 no tablet) viram um espaço de ilustração. */
-function fillers(count: number, fruit: Category["fruit"]) {
-  const wide = (3 - (count % 3)) % 3;
-  const narrow = (2 - (count % 2)) % 2;
-  return Array.from({ length: Math.max(wide, narrow) }, (_, i) => (
-    <li
-      key={`fill-${i}`}
-      role="presentation"
-      className="juice-cell juice-fill"
-      data-fruit={fruit}
-      data-wide={i < wide ? "1" : "0"}
-      data-narrow={i < narrow ? "1" : "0"}
-    >
-      <IllustrationSlot name="flavorsFill" />
-    </li>
-  ));
-}
-
 function JuiceGroup({ category, mode }: { category: Category; mode: Mode }) {
   const items = site.products.filter((p) => p.category === category.id);
   const GroupTitle = mode === "catalog" ? "h2" : "h3";
@@ -127,7 +109,6 @@ function JuiceGroup({ category, mode }: { category: Category; mode: Mode }) {
             )}
           </li>
         ))}
-        {fillers(items.length, category.fruit)}
       </ul>
       {mode === "catalog" && (
         <div className="group-cta">

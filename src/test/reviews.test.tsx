@@ -1,7 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { ReviewsSection } from "@/components/reviews-section";
+import { reviewExamples } from "@/lib/review-examples";
 import { getPlatformCards, getVisibleReviews } from "@/lib/reviews";
 import { localBusinessJsonLd, pageHead } from "@/lib/seo";
 import { site, type Review } from "@/lib/site-config";
@@ -41,13 +42,16 @@ const realReview: Review = {
 };
 
 describe("Avaliações: modo protótipo ligado", () => {
-  it("começa ligado, com 6 comentários de exemplo (2 por plataforma)", () => {
-    expect(site.reviewsPrototype).toBe(true);
-    expect(site.reviews).toHaveLength(6);
+  beforeEach(() => {
+    site.reviewsPrototype = true;
+  });
+
+  it("os exemplos fictícios são 6 (2 por plataforma), todos marcados como exemplo", () => {
+    expect(reviewExamples).toHaveLength(6);
     for (const platform of ["google", "ifood", "ninetynine"] as const) {
-      expect(site.reviews.filter((r) => r.platform === platform)).toHaveLength(2);
+      expect(reviewExamples.filter((r) => r.platform === platform)).toHaveLength(2);
     }
-    for (const review of site.reviews) {
+    for (const review of reviewExamples) {
       expect(review.example).toBe(true);
       expect(review.author).toBe("Cliente exemplo");
       expect([4, 5]).toContain(review.rating);
@@ -151,7 +155,19 @@ describe("Avaliações: modo protótipo ligado", () => {
   });
 });
 
-describe("Avaliações: modo protótipo desligado", () => {
+describe("Avaliações: padrão publicado (protótipo desligado)", () => {
+  it("a flag vem desligada e site.reviews só guarda comentários reais (vazio)", () => {
+    expect(original.prototype).toBe(false);
+    expect(original.reviews).toEqual([]);
+  });
+
+  it("sem tocar na flag, nenhum texto de protótipo aparece", () => {
+    const html = renderToStaticMarkup(<ReviewsSection variant="home" />);
+    expect(html).not.toContain("Exemplo (protótipo)");
+    expect(html).not.toContain("Cliente exemplo");
+    expect(html).not.toContain("data-prototype");
+  });
+
   it("nenhum dado de exemplo é renderizado", () => {
     site.reviewsPrototype = false;
     const root = render();
