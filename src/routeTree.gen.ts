@@ -10,20 +10,15 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as BlogRouteImport } from './routes/blog'
 import { Route as ContatoRouteImport } from './routes/contato'
-import { Route as PomaresRouteImport } from './routes/pomares'
+import { Route as OndeComprarRouteImport } from './routes/onde-comprar'
+import { Route as PRouteImport } from './routes/p'
 import { Route as ProdutosRouteImport } from './routes/produtos'
-import { Route as QuemSomosRouteImport } from './routes/quem-somos'
+import { Route as RestaurantesRouteImport } from './routes/restaurantes'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BlogRoute = BlogRouteImport.update({
-  id: '/blog',
-  path: '/blog',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContatoRoute = ContatoRouteImport.update({
@@ -31,9 +26,14 @@ const ContatoRoute = ContatoRouteImport.update({
   path: '/contato',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PomaresRoute = PomaresRouteImport.update({
-  id: '/pomares',
-  path: '/pomares',
+const OndeComprarRoute = OndeComprarRouteImport.update({
+  id: '/onde-comprar',
+  path: '/onde-comprar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PRoute = PRouteImport.update({
+  id: '/p',
+  path: '/p',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProdutosRoute = ProdutosRouteImport.update({
@@ -41,60 +41,60 @@ const ProdutosRoute = ProdutosRouteImport.update({
   path: '/produtos',
   getParentRoute: () => rootRouteImport,
 } as any)
-const QuemSomosRoute = QuemSomosRouteImport.update({
-  id: '/quem-somos',
-  path: '/quem-somos',
+const RestaurantesRoute = RestaurantesRouteImport.update({
+  id: '/restaurantes',
+  path: '/restaurantes',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/blog': typeof BlogRoute
   '/contato': typeof ContatoRoute
-  '/pomares': typeof PomaresRoute
+  '/onde-comprar': typeof OndeComprarRoute
+  '/p': typeof PRoute
   '/produtos': typeof ProdutosRoute
-  '/quem-somos': typeof QuemSomosRoute
+  '/restaurantes': typeof RestaurantesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/blog': typeof BlogRoute
   '/contato': typeof ContatoRoute
-  '/pomares': typeof PomaresRoute
+  '/onde-comprar': typeof OndeComprarRoute
+  '/p': typeof PRoute
   '/produtos': typeof ProdutosRoute
-  '/quem-somos': typeof QuemSomosRoute
+  '/restaurantes': typeof RestaurantesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/blog': typeof BlogRoute
   '/contato': typeof ContatoRoute
-  '/pomares': typeof PomaresRoute
+  '/onde-comprar': typeof OndeComprarRoute
+  '/p': typeof PRoute
   '/produtos': typeof ProdutosRoute
-  '/quem-somos': typeof QuemSomosRoute
+  '/restaurantes': typeof RestaurantesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/blog' | '/contato' | '/pomares' | '/produtos' | '/quem-somos'
+    '/' | '/contato' | '/onde-comprar' | '/p' | '/produtos' | '/restaurantes'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/blog' | '/contato' | '/pomares' | '/produtos' | '/quem-somos'
+  to: '/' | '/contato' | '/onde-comprar' | '/p' | '/produtos' | '/restaurantes'
   id:
     | '__root__'
     | '/'
-    | '/blog'
     | '/contato'
-    | '/pomares'
+    | '/onde-comprar'
+    | '/p'
     | '/produtos'
-    | '/quem-somos'
+    | '/restaurantes'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  BlogRoute: typeof BlogRoute
   ContatoRoute: typeof ContatoRoute
-  PomaresRoute: typeof PomaresRoute
+  OndeComprarRoute: typeof OndeComprarRoute
+  PRoute: typeof PRoute
   ProdutosRoute: typeof ProdutosRoute
-  QuemSomosRoute: typeof QuemSomosRoute
+  RestaurantesRoute: typeof RestaurantesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -106,13 +106,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/blog': {
-      id: '/blog'
-      path: '/blog'
-      fullPath: '/blog'
-      preLoaderRoute: typeof BlogRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/contato': {
       id: '/contato'
       path: '/contato'
@@ -120,11 +113,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContatoRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/pomares': {
-      id: '/pomares'
-      path: '/pomares'
-      fullPath: '/pomares'
-      preLoaderRoute: typeof PomaresRouteImport
+    '/onde-comprar': {
+      id: '/onde-comprar'
+      path: '/onde-comprar'
+      fullPath: '/onde-comprar'
+      preLoaderRoute: typeof OndeComprarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/p': {
+      id: '/p'
+      path: '/p'
+      fullPath: '/p'
+      preLoaderRoute: typeof PRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/produtos': {
@@ -134,11 +134,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProdutosRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/quem-somos': {
-      id: '/quem-somos'
-      path: '/quem-somos'
-      fullPath: '/quem-somos'
-      preLoaderRoute: typeof QuemSomosRouteImport
+    '/restaurantes': {
+      id: '/restaurantes'
+      path: '/restaurantes'
+      fullPath: '/restaurantes'
+      preLoaderRoute: typeof RestaurantesRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -146,11 +146,11 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  BlogRoute: BlogRoute,
   ContatoRoute: ContatoRoute,
-  PomaresRoute: PomaresRoute,
+  OndeComprarRoute: OndeComprarRoute,
+  PRoute: PRoute,
   ProdutosRoute: ProdutosRoute,
-  QuemSomosRoute: QuemSomosRoute,
+  RestaurantesRoute: RestaurantesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

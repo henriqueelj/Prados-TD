@@ -1,7 +1,5 @@
 # Orange Grove Order Stop
 
-Implement exactly the screenshot and nothing else
-
 This project was built with [Lovable](https://lovable.dev).
 
 ## Build with Lovable
