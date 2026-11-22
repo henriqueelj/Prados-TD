@@ -34,8 +34,8 @@ function dom(markup: string): HTMLElement {
 }
 
 describe("Avaliações", () => {
-  it("só o Google está preenchido por padrão (4,4 · 35)", () => {
-    expect(getRatings().map((r) => r.id)).toEqual(["google"]);
+  it("Google, iFood e 99 estão preenchidos (dados reais)", () => {
+    expect(getRatings().map((r) => r.id)).toEqual(["google", "ifood", "ninetynine"]);
     const google = getRating("google");
     expect(google && ratingText(google)).toBe("4,4 · 35 avaliações no Google");
     expect(google && ratingAriaLabel(google)).toBe("Nota 4,4 de 5, com 35 avaliações no Google");
@@ -47,6 +47,9 @@ describe("Avaliações", () => {
     expect(getRating("ifood")).toBeUndefined();
     expect(getRating("ninetynine")).toBeUndefined();
     expect(getRatings().map((r) => r.id)).toEqual(["google"]);
+    // contagem em texto (ex.: "50+") também vale; texto vazio não
+    site.ratings.ninetynine = { rating: 4.9, count: "50+", url: "" };
+    expect(getRating("ninetynine")?.count).toBe("50+");
   });
 
   it("mostra iFood e 99 quando nota e quantidade estão preenchidas", () => {

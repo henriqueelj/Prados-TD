@@ -4,16 +4,18 @@ import { site } from "@/lib/site-config";
 type Props = {
   /** Qual foto de site.bands. */
   name: "orchard" | "breakfast";
+  /** Lado do texto; o sujeito da foto fica no lado oposto. */
+  side: "left" | "right";
   /** Foto repetida na página: decorativa para leitores de tela. */
   decorative?: boolean;
   children: ReactNode;
 };
 
 /**
- * Faixa de foto em largura total. A foto fica com as cores naturais (sem camada de cor por cima);
- * o texto vai num painel sólido e opaco em Forest Green, de tamanho moderado.
+ * Header com foto full-bleed: overlay leve em Forest só do lado do texto (contraste), título em serifa
+ * display, subtexto curto e botão. O sujeito da foto fica no outro lado.
  */
-export function PhotoBand({ name, decorative = false, children }: Props) {
+export function PhotoBand({ name, side, decorative = false, children }: Props) {
   const band = site.bands[name];
   return (
     <section
@@ -30,7 +32,10 @@ export function PhotoBand({ name, decorative = false, children }: Props) {
         loading="lazy"
         decoding="async"
       />
-      <div className="photo-band-panel">{children}</div>
+      <div className={`photo-band-overlay photo-band-overlay-${side}`} aria-hidden="true" />
+      <div className={`photo-band-content photo-band-content-${side}`}>
+        <div className="photo-band-copy">{children}</div>
+      </div>
     </section>
   );
 }

@@ -174,7 +174,7 @@ describe("Ilustrações sketch e faixas de foto", () => {
     "groupLaranja",
     "groupNovos",
   ] as const;
-  const empty = ["restaurants", "reviews"] as const;
+  const empty = ["reviews"] as const;
 
   it("as 6 ilustrações sketch estão ligadas e são decorativas (alt vazio)", () => {
     for (const key of filled) {
@@ -206,15 +206,15 @@ describe("Ilustrações sketch e faixas de foto", () => {
   });
 
   it("slot preenchido com arquivo do usuário mostra a imagem no lugar", () => {
-    const saved = { ...site.illustrations.restaurants };
-    site.illustrations.restaurants = { src: "/images/illustrations/meu.svg", alt: "Mesa" };
+    const saved = { ...site.illustrations.reviews };
+    site.illustrations.reviews = { src: "/images/illustrations/meu.svg", alt: "Mesa" };
     try {
-      const root = dom(renderToStaticMarkup(<IllustrationSlot name="restaurants" />));
+      const root = dom(renderToStaticMarkup(<IllustrationSlot name="reviews" />));
       expect(root.querySelector("img")?.getAttribute("src")).toBe("/images/illustrations/meu.svg");
       expect(root.querySelector("img")?.getAttribute("alt")).toBe("Mesa");
       expect(root.querySelector(".illustration")?.hasAttribute("aria-hidden")).toBe(false);
     } finally {
-      site.illustrations.restaurants = saved;
+      site.illustrations.reviews = saved;
     }
   });
 
@@ -233,23 +233,32 @@ describe("Ilustrações sketch e faixas de foto", () => {
     }
   });
 
-  it("faixa de foto: sem overlay/gradiente de cor; painel Forest sólido com o conteúdo", () => {
-    const root = dom(
-      renderToStaticMarkup(
-        <PhotoBand name="orchard">
-          <h2>Título</h2>
-        </PhotoBand>,
-      ),
+  it("faixa de foto: overlay leve só do lado do texto, sem painel; conteúdo no lado escolhido", () => {
+    const render = (side: "left" | "right") =>
+      dom(
+        renderToStaticMarkup(
+          <PhotoBand name="breakfast" side={side}>
+            <h2 className="photo-band-title">Título</h2>
+          </PhotoBand>,
+        ),
+      );
+    const left = render("left");
+    expect(left.querySelector(".photo-band-panel")).toBeNull();
+    expect(left.querySelector(".photo-band-overlay-left")?.getAttribute("aria-hidden")).toBe(
+      "true",
     );
-    expect(root.querySelector(".photo-band-overlay")).toBeNull();
-    expect(root.querySelector(".photo-band-panel h2")?.textContent).toBe("Título");
-    expect(root.querySelectorAll(".photo-band > *")).toHaveLength(2); // foto + painel
+    expect(left.querySelector(".photo-band-content-left .photo-band-title")?.textContent).toBe(
+      "Título",
+    );
+    const right = render("right");
+    expect(right.querySelector(".photo-band-overlay-right")).not.toBeNull();
+    expect(right.querySelector(".photo-band-content-right")).not.toBeNull();
   });
 
   it("faixa do pomar: srcset, tamanho, lazy, alt e foco configurável", () => {
     const root = dom(
       renderToStaticMarkup(
-        <PhotoBand name="orchard">
+        <PhotoBand name="orchard" side="right">
           <h2>Título</h2>
         </PhotoBand>,
       ),
@@ -301,12 +310,11 @@ describe("Páginas", () => {
     await renderPage("/");
     await screen.findByRole("heading", { level: 1, name: /Do pomar/ });
     const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    // slogan aparece na faixa do pomar (1ª ocorrência) e no CTA final (última)
+    // faixa do pomar (título serifado) e faixa final do café da manhã
     const positions = [
       headings.indexOf(`${site.catalogHeader.titleA} ${site.catalogHeader.titleB}`),
       headings.indexOf(site.home.process.title),
-      headings.indexOf(site.slogan),
-      headings.indexOf(site.pages.restaurantes.title),
+      headings.indexOf(site.home.band.title),
       headings.indexOf(site.pages.avaliacoes.title),
       headings.lastIndexOf(site.home.finalCta.title),
     ];
@@ -333,10 +341,9 @@ describe("Páginas", () => {
     expect(document.querySelectorAll(".illustration").length).toBe(6);
     expect(document.querySelector(".illustration-blob")).toBeNull();
     expect(document.querySelector(".juice-fill")).toBeNull();
-    // "Para restaurantes": foto no lugar do bloco abstrato
-    expect(document.querySelector(".restaurants-visual img")?.getAttribute("alt")).toBe(
-      site.restaurantsPhoto.alt,
-    );
+    // a seção "Para restaurantes" não existe mais na home
+    expect(document.querySelector(".restaurants-visual")).toBeNull();
+    expect(document.getElementById("restaurants-title")).toBeNull();
   });
 });
 

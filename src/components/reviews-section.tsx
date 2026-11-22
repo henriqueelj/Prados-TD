@@ -1,9 +1,10 @@
 import { ArrowUpRight } from "lucide-react";
-import { IllustrationSlot } from "@/components/illustration-slot";
-import { RatingBadge, Stars } from "@/components/rating-badge";
+import { PlatformMark } from "@/components/platform-mark";
+import { Stars } from "@/components/rating-badge";
 import { Button } from "@/components/ui/button";
+import { countLabel, formatRating, ratingAriaLabel } from "@/lib/ratings";
 import { exampleBadge } from "@/lib/review-examples";
-import { getPlatformCards, getVisibleReviews } from "@/lib/reviews";
+import { getPlatformCards } from "@/lib/reviews";
 import { site } from "@/lib/site-config";
 
 /** Selo discreto que marca todo dado fictício do modo protótipo. */
@@ -16,15 +17,13 @@ type Props = {
   variant: "home" | "page";
 };
 
-/** Avaliações: cards por plataforma, temas do Google, comentários e "Onde estamos" compacto. */
+/** Avaliações: título, cards-resumo por plataforma e "Onde estamos" compacto. */
 export function ReviewsSection({ variant }: Props) {
   const t = site.reviewsText;
   const cards = getPlatformCards();
-  const reviews = getVisibleReviews();
   return (
-    <div className="band band-plain">
+    <div className="band band-alt">
       <section id="avaliacoes" className="section reviews" aria-labelledby="reviews-title">
-        <IllustrationSlot name="reviews" />
         {variant === "home" ? (
           <>
             <h2 id="reviews-title" className="section-title">
@@ -46,8 +45,22 @@ export function ReviewsSection({ variant }: Props) {
               data-platform={card.id}
               data-prototype={card.example ? "true" : undefined}
             >
-              <h3>{card.name}</h3>
-              {card.entry && <RatingBadge entry={card.entry} link={false} />}
+              <div className="platform-head">
+                <PlatformMark platform={card.id} />
+              </div>
+              {card.entry ? (
+                <div className="platform-score" role="img" aria-label={ratingAriaLabel(card.entry)}>
+                  <span className="score-number" aria-hidden="true">
+                    {formatRating(card.entry.rating)}
+                  </span>
+                  <Stars rating={card.entry.rating} />
+                  <span className="score-count" aria-hidden="true">
+                    {countLabel(card.entry.count)}
+                  </span>
+                </div>
+              ) : (
+                <div className="platform-score" />
+              )}
               {card.example && <PrototypeSeal />}
               {card.link && (
                 <Button
@@ -65,56 +78,6 @@ export function ReviewsSection({ variant }: Props) {
             </li>
           ))}
         </ul>
-
-        {site.reviewThemes.length > 0 && (
-          <div className="review-themes">
-            <p className="themes-caption">{t.themesCaption}</p>
-            <ul className="theme-chips">
-              {site.reviewThemes.map((theme) => (
-                <li key={theme.label}>
-                  {theme.label} <span>({theme.count})</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {reviews.length > 0 && (
-          <ul className="review-grid" aria-label="Comentários de clientes">
-            {reviews.map((review) => (
-              <li
-                key={review.id}
-                className="review-card"
-                data-prototype={review.example ? "true" : undefined}
-              >
-                <div className="review-head">
-                  <span className="platform-tag">{t.platforms[review.platform]}</span>
-                  <span role="img" aria-label={`Nota ${review.rating} de 5`}>
-                    <Stars rating={review.rating} />
-                  </span>
-                </div>
-                <blockquote>
-                  <p>{review.text}</p>
-                </blockquote>
-                <p className="review-meta">
-                  {review.author}
-                  {review.date ? ` · ${review.date}` : ""}
-                </p>
-                {review.url && (
-                  <a
-                    className="review-link"
-                    href={review.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Ver avaliação
-                  </a>
-                )}
-                {review.example && <PrototypeSeal />}
-              </li>
-            ))}
-          </ul>
-        )}
 
         <div className="where-compact">
           <h3>{site.addressTitle}</h3>

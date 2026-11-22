@@ -75,9 +75,9 @@ function Contato() {
 
       <section className="section form-section" aria-labelledby="form-title">
         <h2 id="form-title" className="section-title">
-          {site.pages.restaurantes.formTitle}
+          {page.formTitle}
         </h2>
-        <p className="lede">{site.pages.restaurantes.formText}</p>
+        <p className="lede">{page.formText}</p>
         <LeadForm />
       </section>
     </PageShell>

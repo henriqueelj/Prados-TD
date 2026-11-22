@@ -6,6 +6,20 @@ import hero from "@/assets/illustrations/hero.svg";
 import process from "@/assets/illustrations/process.svg";
 
 /**
+ * Logos oficiais das plataformas (google, ifood e 99, em .svg/.png/.webp) ficam em src/assets/logos/ e
+ * aparecem sozinhos nos cards de avaliação. Sem o arquivo, o site mostra o nome em texto (placeholder).
+ */
+const logoFiles = import.meta.glob("../assets/logos/*.{svg,png,webp}", {
+  eager: true,
+  query: "?url",
+  import: "default",
+}) as Record<string, string>;
+const logoUrl = (name: string): string =>
+  Object.entries(logoFiles).find(([path]) =>
+    new RegExp(`/${name}\\.(svg|png|webp)$`).test(path),
+  )?.[1] ?? "";
+
+/**
  * Conteúdo editável do site. Campos com string vazia ('') são "dados ainda não
  * informados": nenhum componente os renderiza enquanto estiverem vazios, e o
  * JSON-LD também os omite. Preencha aqui quando tiver a informação.
@@ -34,33 +48,13 @@ export type Product = {
 };
 
 export type IllustrationKey =
-  | "hero"
-  | "process"
-  | "restaurants"
-  | "reviews"
-  | "catalogLeft"
-  | "catalogRight"
-  | "groupLaranja"
-  | "groupNovos";
+  "hero" | "process" | "reviews" | "catalogLeft" | "catalogRight" | "groupLaranja" | "groupNovos";
 export type Illustration = { src: string; alt: string };
 
 export type Platform = "google" | "ifood" | "ninetynine";
 
-/** Comentário de cliente. example: true = dado fictício do modo protótipo (sempre exibido com selo). */
-export type Review = {
-  id: string;
-  platform: Platform;
-  /** Autor como aparece na plataforma */
-  author: string;
-  rating: 1 | 2 | 3 | 4 | 5;
-  /** Texto exato do comentário */
-  text: string;
-  date?: string;
-  url?: string;
-  example?: boolean;
-};
-
-export type Rating = { rating: number | ""; count: number | ""; url: string };
+/** count: número, ou texto como "50+" quando a plataforma não mostra o número exato. */
+export type Rating = { rating: number | ""; count: number | string; url: string };
 
 const image = (file: string, alt: string, width: number, height: number): SiteImage => ({
   src: `/images/${file}`,
@@ -87,13 +81,13 @@ const noveNoveUrl = "https://99app.com/99food/goiania/prados-sucos-naturais/5764
 
 /**
  * Avaliações das plataformas. Só são exibidas quando rating E count estão preenchidos.
- * Coletado em 2026-11-22: Google 4,4 (35 avaliações). iFood e 99: não lidos (página do iFood
- * bloqueia leitura automatizada; 99 sem avaliações encontradas) — preencher manualmente.
+ * Coletado em 2026-11-22: Google 4,4 (35), iFood 5,0 (89 avaliações no total), 99 4,9 (50+).
  */
 const ratings: Record<"google" | "ifood" | "ninetynine", Rating> = {
   google: { rating: 4.4, count: 35, url: mapsSearchUrl },
-  ifood: { rating: "", count: "", url: ifoodUrl },
-  ninetynine: { rating: "", count: "", url: noveNoveUrl },
+  ifood: { rating: 5, count: 89, url: ifoodUrl },
+  // o app do 99 mostra "50+ Ratings": mantido como "50+", sem converter em número
+  ninetynine: { rating: 4.9, count: "50+", url: noveNoveUrl },
 };
 
 export const site = {
@@ -150,18 +144,6 @@ export const site = {
       1536,
       1024,
     ),
-  },
-  benefits: {
-    title: "Vantagens para a cozinha do restaurante",
-    items: [
-      { title: "Padronização", text: "O mesmo suco em cada copo servido." },
-      { title: "Rendimento", text: "Você compra o suco, não a casca e o bagaço." },
-      {
-        title: "Menos mão de obra",
-        text: "Sem descascar, espremer e lavar equipamento a cada pedido.",
-      },
-      { title: "Mais tempo", text: "Equipe livre para atender no horário de pico." },
-    ],
   },
   categories: [
     {
@@ -284,17 +266,9 @@ export const site = {
     catalogRight: { src: catalogRight, alt: "" },
     groupLaranja: { src: groupLaranja, alt: "" },
     groupNovos: { src: groupNovos, alt: "" },
-    // "Para restaurantes": com src vazio usa a foto de site.restaurantsPhoto; preenchido, mostra a sua ilustração
-    restaurants: { src: "", alt: "" },
     // avaliações: sem ilustração
     reviews: { src: "", alt: "" },
   } as Record<IllustrationKey, Illustration>,
-  restaurantsPhoto: image(
-    "restaurantes.webp",
-    "Jarra e copo de suco de laranja sobre mesa de madeira, com pão fatiado e hortelã",
-    718,
-    660,
-  ),
   // Cabeçalho do catálogo (home e /produtos)
   catalogHeader: {
     eyebrow: "NOSSO CATÁLOGO",
@@ -308,21 +282,15 @@ export const site = {
   // FICTÍCIOS de src/lib/review-examples.ts, sempre com selo. Em builds de produção esses dados nem
   // entram no bundle. Mantenha false.
   reviewsPrototype: false,
-  // Comentários REAIS (texto exato, autor como na plataforma, nota, data opcional, link opcional).
-  // Vazio = a seção mostra só os cards-resumo reais, os temas e o endereço.
-  reviews: [] as Review[],
-  // Temas citados nas avaliações do Google (REAL, fonte: Google, coletado em 2026-11-22)
-  reviewThemes: [
-    { label: "suco de laranja", count: 4 },
-    { label: "ambiente limpo", count: 3 },
-    { label: "lugar agradável", count: 2 },
-    { label: "polpa", count: 2 },
-    { label: "educado", count: 2 },
-  ],
+  // Logos oficiais (src/assets/logos/). Arquivo ausente = nome da plataforma em texto (placeholder).
+  platformLogos: {
+    google: { src: logoUrl("google"), alt: "Logo do Google" },
+    ifood: { src: logoUrl("ifood"), alt: "Logo do iFood" },
+    ninetynine: { src: logoUrl("99"), alt: "Logo do 99" },
+  } as Record<Platform, { src: string; alt: string }>,
   reviewsText: {
     title: "O que dizem nossos clientes",
-    subtitle: "Notas das plataformas e comentários de quem já pediu.",
-    themesCaption: "Temas citados nas avaliações do Google",
+    subtitle: "Notas das plataformas e avaliações de quem já pediu.",
     googleLink: "Ver no Google Maps",
     platforms: { google: "Google", ifood: "iFood", ninetynine: "99" },
   },
@@ -365,18 +333,20 @@ export const site = {
       coldChainText:
         "Por ser refrigerado, o suco deve ser guardado na geladeira assim que chegar ao restaurante.",
     },
+    // Headers com foto. Frases sem números, metas ou parcerias; se precisar de um dado factual, use [PLACEHOLDER].
     band: {
-      text: "Suco de laranja natural, direto para a sua mesa.",
-      cta: "Como fazemos",
+      title: "Laranja de verdade, do pomar ao copo.",
+      text: "Suco de laranja natural, simples e fresco, para a sua mesa e o seu balcão.",
+      cta: "Saiba mais",
     },
     finalCta: {
-      title: "Experimente a Prados.",
-      text: "Peça pelo iFood, pelo 99 ou fale com a gente.",
+      title: "Feito aqui, pra quem é daqui.",
+      text: "Suco de laranja da nossa cidade. Peça pelo iFood, pelo 99 ou fale com a gente.",
+      cta: "Saiba mais",
     },
   },
   navigation: [
     { label: "Produtos", to: "/produtos" },
-    { label: "Para restaurantes", to: "/restaurantes" },
     { label: "Avaliações", to: "/avaliacoes" },
     { label: "Contato", to: "/contato" },
   ] as const,
@@ -400,45 +370,10 @@ export const site = {
       metaDescription:
         "Catálogo de sucos Prados em Goiânia: laranja de 300 ml a 5 litros, goiaba e caju. Tabela de atacado para restaurantes sob consulta.",
     },
-    restaurantes: {
-      eyebrow: "PARA RESTAURANTES",
-      title: "Suco de laranja pronto, sem espremer na hora.",
-      description:
-        "Espremer na hora tem seu charme, mas pesa na rotina da cozinha. Veja o que muda com o suco pronto.",
-      metaDescription:
-        "Suco de laranja pronto para restaurantes: padronização, rendimento e menos mão de obra e tempo na cozinha. Solicite uma degustação.",
-      objectionTitle: "Prefiro espremer na hora",
-      objectionIntro:
-        "Faz sentido. Mas pense no que a espremida na hora pede da sua equipe todos os dias:",
-      points: [
-        {
-          title: "Padronização",
-          text: "Cada laranja é de um jeito. Com suco pronto, o copo chega com o mesmo padrão.",
-        },
-        { title: "Rendimento", text: "Você compra suco, e não casca e bagaço para descartar." },
-        {
-          title: "Menos mão de obra",
-          text: "Ninguém para o serviço para descascar, espremer e lavar o equipamento.",
-        },
-        {
-          title: "Menos tempo",
-          text: "O suco sai da geladeira para o copo, inclusive no horário de pico.",
-        },
-      ],
-      formTitle: "Receba uma degustação",
-      formText:
-        "Conte um pouco sobre o seu restaurante. Ao enviar, abrimos o WhatsApp com a mensagem pronta.",
-      image: image(
-        "fatia-laranja.webp",
-        "Fatia de laranja suculenta sobre fundo branco",
-        1000,
-        667,
-      ),
-    },
     avaliacoes: {
       eyebrow: "AVALIAÇÕES",
       title: "O que dizem nossos clientes",
-      description: "Notas das plataformas e comentários de quem já pediu.",
+      description: "Notas das plataformas e avaliações de quem já pediu.",
       metaDescription:
         "Avaliações da Prados Sucos Naturais em Goiânia: nota no Google e temas citados pelos clientes.",
     },
@@ -449,6 +384,9 @@ export const site = {
       metaDescription:
         "Fale com a Prados Sucos Naturais pelo WhatsApp ou envie os dados do seu restaurante para solicitar uma degustação.",
       cta: "Chamar no WhatsApp",
+      formTitle: "Receba uma degustação",
+      formText:
+        "Conte um pouco sobre o seu restaurante. Ao enviar, abrimos o WhatsApp com a mensagem pronta.",
     },
     p: {
       eyebrow: "BEM-VINDO",

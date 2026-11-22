@@ -1,6 +1,6 @@
 import { getRating, type PlatformId, type RatingEntry } from "@/lib/ratings";
-import { ratingExamples, reviewExamples } from "@/lib/review-examples";
-import { site, type Review } from "@/lib/site-config";
+import { ratingExamples } from "@/lib/review-examples";
+import { site } from "@/lib/site-config";
 
 export type PlatformCard = {
   id: PlatformId;
@@ -63,14 +63,4 @@ export function getPlatformCards(): PlatformCard[] {
       link: linkFor(id),
     };
   });
-}
-
-/**
- * Comentários a exibir: se houver algum real (example !== true), só os reais;
- * senão, no modo protótipo, os de exemplo; senão, nenhum.
- */
-export function getVisibleReviews(): Review[] {
-  const real = site.reviews.filter((review) => review.example !== true);
-  if (real.length > 0) return real;
-  return site.reviewsPrototype ? reviewExamples : [];
 }

@@ -13,13 +13,10 @@ function makeRouter() {
 // Match routes without running loaders or rendering: loaders may need a server or
 // network the test run lacks, and jsdom never loads the stylesheets React waits on.
 describe("App routing", () => {
-  it.each(["/", "/produtos", "/restaurantes", "/avaliacoes", "/contato", "/p"])(
-    "matches a page for %s",
-    (path) => {
-      const matches = makeRouter().matchRoutes(path);
-      expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
-    },
-  );
+  it.each(["/", "/produtos", "/avaliacoes", "/contato", "/p"])("matches a page for %s", (path) => {
+    const matches = makeRouter().matchRoutes(path);
+    expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
+  });
 
   it.each(["/blog", "/pomares", "/quem-somos", "/privacidade", "/como-fazemos"])(
     "%s não existe mais",
@@ -32,11 +29,11 @@ describe("App routing", () => {
   it("o menu aponta só para rotas existentes, na ordem combinada", () => {
     expect(site.navigation.map((item) => item.label)).toEqual([
       "Produtos",
-      "Para restaurantes",
       "Avaliações",
       "Contato",
     ]);
     const router = makeRouter();
+    expect(site.navigation.map((item) => item.to)).not.toContain("/restaurantes");
     for (const item of site.navigation) {
       expect(router.matchRoutes(item.to).at(-1)?.routeId).not.toBe(rootRouteId);
     }
@@ -44,6 +41,16 @@ describe("App routing", () => {
 });
 
 describe("Redirecionamento", () => {
+  it("/restaurantes redireciona para /contato", async () => {
+    const router = createRouter({
+      routeTree,
+      context: { queryClient: new QueryClient() },
+      history: createMemoryHistory({ initialEntries: ["/restaurantes"] }),
+    });
+    await router.load();
+    expect(router.state.location.pathname).toBe("/contato");
+  });
+
   it("/onde-comprar redireciona para /avaliacoes", async () => {
     const router = createRouter({
       routeTree,

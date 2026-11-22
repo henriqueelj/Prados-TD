@@ -8,7 +8,7 @@ import { PhotoBand } from "@/components/photo-band";
 import { RatingBadge } from "@/components/rating-badge";
 import { ReviewsSection } from "@/components/reviews-section";
 import { Button } from "@/components/ui/button";
-import { getRatings } from "@/lib/ratings";
+import { getRating } from "@/lib/ratings";
 import { jsonLdScript, localBusinessJsonLd, pageHead } from "@/lib/seo";
 import { site } from "@/lib/site-config";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -26,28 +26,9 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-/** Foto da mesa (ou, se você preencher site.illustrations.restaurants, a sua ilustração). */
-function RestaurantsVisual() {
-  const photo = site.restaurantsPhoto;
-  if (site.illustrations.restaurants.src) return <IllustrationSlot name="restaurants" />;
-  return (
-    <figure className="restaurants-visual">
-      <img
-        src={photo.src}
-        alt={photo.alt}
-        width={photo.width}
-        height={photo.height}
-        loading="lazy"
-        decoding="async"
-      />
-    </figure>
-  );
-}
-
 function Index() {
   const { hero, home } = site;
-  const ratings = getRatings();
-  const restaurants = site.pages.restaurantes;
+  const google = getRating("google");
   const tasting = whatsappLink(site.messages.tasting);
   return (
     <PageShell>
@@ -62,7 +43,7 @@ function Index() {
             <p className="hero-subtitle">{hero.subtitle}</p>
             <div className="hero-actions">
               <Button asChild variant="prados" size="pill">
-                <Link to="/restaurantes">
+                <Link to="/contato">
                   {hero.restaurantCta}
                   <ArrowRight aria-hidden="true" />
                 </Link>
@@ -86,15 +67,13 @@ function Index() {
       </div>
 
       {/* 2. Prova social (nota real do Google) -> leva às avaliações */}
-      {ratings.length > 0 && (
+      {google && (
         <div className="band band-plain">
           <section className="social-proof" aria-label="Avaliações dos clientes">
             <ul>
-              {ratings.map((entry) => (
-                <li key={entry.id}>
-                  <RatingBadge entry={entry} href="#avaliacoes" />
-                </li>
-              ))}
+              <li>
+                <RatingBadge entry={google} href="#avaliacoes" />
+              </li>
             </ul>
           </section>
         </div>
@@ -131,56 +110,27 @@ function Index() {
         <IllustrationSlot name="process" />
       </section>
 
-      {/* 5. Faixa do pomar */}
-      <PhotoBand name="orchard">
-        <h2 className="photo-band-title">{site.slogan}</h2>
+      {/* 5. Faixa do pomar: texto à direita, sem sujeito da foto coberto */}
+      <PhotoBand name="orchard" side="right">
+        <h2 className="photo-band-title">{home.band.title}</h2>
         <p>{home.band.text}</p>
-        <Button asChild variant="prados" size="pill">
-          <a href={`#${home.process.id}`}>{home.band.cta}</a>
-        </Button>
+        <a className="btn-forest" href={`#${home.process.id}`}>
+          {home.band.cta}
+          <ArrowRight aria-hidden="true" />
+        </a>
       </PhotoBand>
 
-      {/* 6. Para restaurantes */}
-      <div className="band band-alt">
-        <section className="section split-block split-reverse" aria-labelledby="restaurants-title">
-          <RestaurantsVisual />
-          <div className="split-text">
-            <p className="eyebrow">{restaurants.eyebrow}</p>
-            <h2 id="restaurants-title" className="section-title">
-              {restaurants.title}
-            </h2>
-            <p className="lede">{restaurants.description}</p>
-            <ul className="benefit-list">
-              {site.benefits.items.map((item) => (
-                <li key={item.title}>
-                  <h3>{item.title}</h3>
-                  <p>{item.text}</p>
-                </li>
-              ))}
-            </ul>
-            <Button asChild variant="prados" size="pill">
-              <a href={tasting} target="_blank" rel="noopener noreferrer">
-                {site.cta.tasting}
-                <ArrowUpRight aria-hidden="true" />
-              </a>
-            </Button>
-          </div>
-        </section>
-      </div>
-
-      {/* 7. Avaliações (no lugar de "Onde comprar") + onde estamos */}
+      {/* 6. Avaliações (no lugar de "Onde comprar") + onde estamos */}
       <ReviewsSection variant="home" />
 
-      {/* 8. Segunda faixa: café da manhã + CTA final */}
-      <PhotoBand name="breakfast">
+      {/* 7. Segunda faixa: texto à esquerda (a jarra fica à direita) */}
+      <PhotoBand name="breakfast" side="left">
         <h2 className="photo-band-title">{home.finalCta.title}</h2>
         <p>{home.finalCta.text}</p>
-        <Button asChild variant="prados" size="pill">
-          <a href={tasting} target="_blank" rel="noopener noreferrer">
-            {site.cta.tasting}
-            <ArrowUpRight aria-hidden="true" />
-          </a>
-        </Button>
+        <Link className="btn-forest" to="/contato">
+          {home.finalCta.cta}
+          <ArrowRight aria-hidden="true" />
+        </Link>
       </PhotoBand>
     </PageShell>
   );
