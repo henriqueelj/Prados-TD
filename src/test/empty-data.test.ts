@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { getChannels } from "@/lib/channels";
 import { localBusinessJsonLd, pageHead } from "@/lib/seo";
 import { site } from "@/lib/site-config";
 
@@ -27,17 +26,6 @@ describe("Dados desconhecidos ficam vazios e não aparecem", () => {
   it("não deixa placeholder em nenhum campo de texto do site", () => {
     const text = JSON.stringify(site);
     expect(text).not.toMatch(/\[CIDADE\]|ilustrativ|a confirmar/i);
-  });
-
-  it("onde comprar mostra só o WhatsApp quando iFood e 99 estão vazios", () => {
-    site.channels.ifood = "";
-    site.channels.noveNove = "";
-    const channels = getChannels();
-    expect(channels.map((c) => c.id)).toEqual(["whatsapp"]);
-  });
-
-  it("onde comprar mostra iFood e 99 quando preenchidos, com WhatsApp sempre", () => {
-    expect(getChannels().map((c) => c.id)).toEqual(["ifood", "99", "whatsapp"]);
   });
 
   it("JSON-LD omite campos vazios", () => {

@@ -1,12 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { CatalogHeader } from "@/components/catalog-header";
+import { IllustrationSlot } from "@/components/illustration-slot";
+import { JuiceGrid } from "@/components/juice-grid";
 import { PageShell } from "@/components/page-shell";
-import { ProductList } from "@/components/product-list";
+import { PhotoBand } from "@/components/photo-band";
 import { RatingBadge } from "@/components/rating-badge";
+import { ReviewsSection } from "@/components/reviews-section";
+import { Button } from "@/components/ui/button";
 import { getRatings } from "@/lib/ratings";
 import { jsonLdScript, localBusinessJsonLd, pageHead } from "@/lib/seo";
 import { site } from "@/lib/site-config";
+import { whatsappLink } from "@/lib/whatsapp";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -22,10 +27,13 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { hero, benefits } = site;
+  const { hero, home } = site;
   const ratings = getRatings();
+  const restaurants = site.pages.restaurantes;
+  const tasting = whatsappLink(site.messages.tasting);
   return (
     <PageShell>
+      {/* 1. Hero */}
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-copy fade-in">
           <p className="eyebrow">{hero.eyebrow}</p>
@@ -41,7 +49,7 @@ function Index() {
               </Link>
             </Button>
             <Button asChild variant="outline" size="pill" className="hero-secondary">
-              <Link to="/onde-comprar">{hero.buyCta}</Link>
+              <Link to="/produtos">{hero.buyCta}</Link>
             </Button>
           </div>
         </div>
@@ -56,47 +64,101 @@ function Index() {
         </div>
       </section>
 
+      {/* 2. Prova social (nota real do Google) -> leva às avaliações */}
       {ratings.length > 0 && (
         <section className="social-proof" aria-label="Avaliações dos clientes">
           <ul>
             {ratings.map((entry) => (
               <li key={entry.id}>
-                <RatingBadge entry={entry} />
+                <RatingBadge entry={entry} href="#avaliacoes" />
               </li>
             ))}
           </ul>
         </section>
       )}
 
-      <section className="section reveal" aria-labelledby="benefits-title">
-        <h2 id="benefits-title" className="section-title">
-          {benefits.title}
-        </h2>
-        <ul className="benefits-grid">
-          {benefits.items.map((item) => (
-            <li key={item.title} className="benefit-card">
-              <h3>{item.title}</h3>
-              <p>{item.text}</p>
-            </li>
-          ))}
-        </ul>
+      {/* 3. Catálogo: cards individuais por sabor */}
+      <div className="band band-surface">
+        <section className="section catalog-section" aria-labelledby="flavors-title">
+          <CatalogHeader as="h2" id="flavors-title" />
+          <JuiceGrid mode="home" />
+        </section>
+      </div>
+
+      {/* 4. Como fazemos + ilustração */}
+      <section id={home.process.id} className="section split-block" aria-labelledby="process-title">
+        <div className="split-text">
+          <p className="eyebrow">{home.process.eyebrow}</p>
+          <h2 id="process-title" className="section-title">
+            {home.process.title}
+          </h2>
+          <p className="lede">{home.process.description}</p>
+          <ol className="process-list">
+            {home.process.steps.map((step) => (
+              <li key={step.title}>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="process-note">
+            <strong>{home.process.coldChainTitle}.</strong> {home.process.coldChainText}
+          </p>
+        </div>
+        <IllustrationSlot name="process" />
       </section>
 
-      <section className="section reveal" aria-labelledby="catalog-title">
-        <h2 id="catalog-title" className="section-title">
-          Nossos produtos
-        </h2>
-        <ProductList compact />
-        <p className="wholesale-note">{site.pricing.wholesaleNote}</p>
-        <div className="section-action">
-          <Button asChild variant="prados" size="pill">
-            <Link to="/produtos">
-              Ver catálogo completo
-              <ArrowRight aria-hidden="true" />
-            </Link>
-          </Button>
-        </div>
-      </section>
+      {/* 5. Faixa do pomar */}
+      <PhotoBand name="orchard">
+        <h2 className="photo-band-title">{site.slogan}</h2>
+        <p>{home.band.text}</p>
+        <Button asChild variant="prados" size="pill">
+          <a href={`#${home.process.id}`}>{home.band.cta}</a>
+        </Button>
+      </PhotoBand>
+
+      {/* 6. Para restaurantes */}
+      <div className="band band-alt">
+        <section className="section split-block split-reverse" aria-labelledby="restaurants-title">
+          <IllustrationSlot name="restaurants" />
+          <div className="split-text">
+            <p className="eyebrow">{restaurants.eyebrow}</p>
+            <h2 id="restaurants-title" className="section-title">
+              {restaurants.title}
+            </h2>
+            <p className="lede">{restaurants.description}</p>
+            <ul className="benefit-list">
+              {site.benefits.items.map((item) => (
+                <li key={item.title}>
+                  <h3>{item.title}</h3>
+                  <p>{item.text}</p>
+                </li>
+              ))}
+            </ul>
+            <Button asChild variant="prados" size="pill">
+              <a href={tasting} target="_blank" rel="noopener noreferrer">
+                {site.cta.tasting}
+                <ArrowUpRight aria-hidden="true" />
+              </a>
+            </Button>
+          </div>
+        </section>
+      </div>
+
+      {/* 7. Avaliações (no lugar de "Onde comprar") + onde estamos */}
+      <ReviewsSection variant="home" />
+
+      {/* 8. Segunda faixa: café da manhã + CTA final */}
+      <PhotoBand name="breakfast" panel>
+        <h2 className="photo-band-title">{home.finalCta.title}</h2>
+        <p>{home.finalCta.text}</p>
+        <Button asChild variant="prados" size="pill">
+          <a href={tasting} target="_blank" rel="noopener noreferrer">
+            {site.cta.tasting}
+            <ArrowUpRight aria-hidden="true" />
+          </a>
+        </Button>
+      </PhotoBand>
     </PageShell>
   );
 }

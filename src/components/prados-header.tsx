@@ -17,7 +17,7 @@ export function PradosHeader() {
     <header className="site-header">
       <div className="header-inner">
         <Link to="/" aria-label="Prados — início" className="min-w-0">
-          <img className="brand-logo" src={site.logo} alt={site.name} width="116" height="46" />
+          <img className="brand-logo" src={site.logo} alt={site.name} width="54" height="54" />
         </Link>
         <nav className="desktop-nav" aria-label="Menu principal">
           {site.navigation.map((item) => (

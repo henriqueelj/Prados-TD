@@ -10,8 +10,8 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="footer-inner">
         <div className="footer-brand">
-          <Link to="/" aria-label="Prados — início">
-            <img className="brand-logo" src={site.logo} alt={site.name} width="116" height="46" />
+          <Link to="/" aria-label="Prados — início" className="footer-logo-plate">
+            <img className="brand-logo" src={site.logo} alt={site.name} width="54" height="54" />
           </Link>
           <p>{site.slogan}</p>
           {google && <RatingBadge entry={google} compact />}

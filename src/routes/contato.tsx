@@ -48,28 +48,30 @@ function Contato() {
         )}
       </section>
 
-      <section className="section" aria-labelledby="map-title">
-        <h2 id="map-title" className="section-title">
-          {site.addressTitle}
-        </h2>
-        <address className="address">{site.addressLine}</address>
-        <div className="map-frame">
-          <iframe
-            src={site.maps.embedUrl}
-            title={site.maps.title}
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
-        </div>
-        <div className="section-action section-action-start">
-          <Button asChild variant="prados" size="pill">
-            <a href={site.maps.searchUrl} target="_blank" rel="noopener noreferrer">
-              {site.cta.directions}
-              <ArrowUpRight aria-hidden="true" />
-            </a>
-          </Button>
-        </div>
-      </section>
+      <div className="band band-alt">
+        <section className="section" aria-labelledby="map-title">
+          <h2 id="map-title" className="section-title">
+            {site.addressTitle}
+          </h2>
+          <address className="address">{site.addressLine}</address>
+          <div className="map-frame">
+            <iframe
+              src={site.maps.embedUrl}
+              title={site.maps.title}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+          </div>
+          <div className="section-action section-action-start">
+            <Button asChild variant="prados" size="pill">
+              <a href={site.maps.searchUrl} target="_blank" rel="noopener noreferrer">
+                {site.cta.directions}
+                <ArrowUpRight aria-hidden="true" />
+              </a>
+            </Button>
+          </div>
+        </section>
+      </div>
 
       <section className="section form-section" aria-labelledby="form-title">
         <h2 id="form-title" className="section-title">

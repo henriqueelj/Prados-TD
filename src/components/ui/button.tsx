@@ -10,10 +10,11 @@ const buttonVariants = cva(
     variants: {
       variant: {
         prados:
-          "rounded-full bg-primary text-primary-foreground hover:bg-primary/85 transition-all duration-250 hover:-translate-y-0.5 shadow-none",
+          "rounded-full bg-primary text-primary-foreground hover:bg-[color-mix(in_oklab,var(--primary)_93%,black)] transition-all duration-250 hover:-translate-y-0.5 shadow-none",
         quiet: "rounded-full text-foreground hover:text-primary hover:bg-transparent shadow-none",
         whatsapp: "rounded-full bg-support text-support-foreground hover:bg-support/90 shadow-soft",
-        default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
+        default:
+          "bg-primary text-primary-foreground shadow hover:bg-[color-mix(in_oklab,var(--primary)_93%,black)]",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:
           "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground",

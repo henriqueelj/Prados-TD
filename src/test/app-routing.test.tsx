@@ -1,5 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
-import { createRouter, rootRouteId } from "@tanstack/react-router";
+import { createMemoryHistory, createRouter, rootRouteId } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 
 import { routeTree } from "@/routeTree.gen";
@@ -13,7 +13,7 @@ function makeRouter() {
 // Match routes without running loaders or rendering: loaders may need a server or
 // network the test run lacks, and jsdom never loads the stylesheets React waits on.
 describe("App routing", () => {
-  it.each(["/", "/produtos", "/restaurantes", "/onde-comprar", "/contato", "/p"])(
+  it.each(["/", "/produtos", "/restaurantes", "/avaliacoes", "/contato", "/p"])(
     "matches a page for %s",
     (path) => {
       const matches = makeRouter().matchRoutes(path);
@@ -33,13 +33,25 @@ describe("App routing", () => {
     expect(site.navigation.map((item) => item.label)).toEqual([
       "Produtos",
       "Para restaurantes",
-      "Onde comprar",
+      "Avaliações",
       "Contato",
     ]);
     const router = makeRouter();
     for (const item of site.navigation) {
       expect(router.matchRoutes(item.to).at(-1)?.routeId).not.toBe(rootRouteId);
     }
+  });
+});
+
+describe("Redirecionamento", () => {
+  it("/onde-comprar redireciona para /avaliacoes", async () => {
+    const router = createRouter({
+      routeTree,
+      context: { queryClient: new QueryClient() },
+      history: createMemoryHistory({ initialEntries: ["/onde-comprar"] }),
+    });
+    await router.load();
+    expect(router.state.location.pathname).toBe("/avaliacoes");
   });
 });
 

@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AvaliacoesRouteImport } from './routes/avaliacoes'
 import { Route as ContatoRouteImport } from './routes/contato'
 import { Route as OndeComprarRouteImport } from './routes/onde-comprar'
 import { Route as PRouteImport } from './routes/p'
@@ -19,6 +20,11 @@ import { Route as RestaurantesRouteImport } from './routes/restaurantes'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AvaliacoesRoute = AvaliacoesRouteImport.update({
+  id: '/avaliacoes',
+  path: '/avaliacoes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContatoRoute = ContatoRouteImport.update({
@@ -49,6 +55,7 @@ const RestaurantesRoute = RestaurantesRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/avaliacoes': typeof AvaliacoesRoute
   '/contato': typeof ContatoRoute
   '/onde-comprar': typeof OndeComprarRoute
   '/p': typeof PRoute
@@ -57,6 +64,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/avaliacoes': typeof AvaliacoesRoute
   '/contato': typeof ContatoRoute
   '/onde-comprar': typeof OndeComprarRoute
   '/p': typeof PRoute
@@ -66,6 +74,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/avaliacoes': typeof AvaliacoesRoute
   '/contato': typeof ContatoRoute
   '/onde-comprar': typeof OndeComprarRoute
   '/p': typeof PRoute
@@ -75,12 +84,26 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/contato' | '/onde-comprar' | '/p' | '/produtos' | '/restaurantes'
+    | '/'
+    | '/avaliacoes'
+    | '/contato'
+    | '/onde-comprar'
+    | '/p'
+    | '/produtos'
+    | '/restaurantes'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/contato' | '/onde-comprar' | '/p' | '/produtos' | '/restaurantes'
+  to:
+    | '/'
+    | '/avaliacoes'
+    | '/contato'
+    | '/onde-comprar'
+    | '/p'
+    | '/produtos'
+    | '/restaurantes'
   id:
     | '__root__'
     | '/'
+    | '/avaliacoes'
     | '/contato'
     | '/onde-comprar'
     | '/p'
@@ -90,6 +113,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AvaliacoesRoute: typeof AvaliacoesRoute
   ContatoRoute: typeof ContatoRoute
   OndeComprarRoute: typeof OndeComprarRoute
   PRoute: typeof PRoute
@@ -104,6 +128,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/avaliacoes': {
+      id: '/avaliacoes'
+      path: '/avaliacoes'
+      fullPath: '/avaliacoes'
+      preLoaderRoute: typeof AvaliacoesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contato': {
@@ -146,6 +177,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AvaliacoesRoute: AvaliacoesRoute,
   ContatoRoute: ContatoRoute,
   OndeComprarRoute: OndeComprarRoute,
   PRoute: PRoute,

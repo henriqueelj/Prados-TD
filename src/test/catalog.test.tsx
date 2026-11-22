@@ -4,9 +4,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { ProductList } from "@/components/product-list";
 import { RatingBadge } from "@/components/rating-badge";
-import { formatPrice } from "@/lib/format";
 import { getRating, getRatings, ratingAriaLabel, ratingText } from "@/lib/ratings";
 import { localBusinessJsonLd } from "@/lib/seo";
 import { site } from "@/lib/site-config";
@@ -29,112 +27,11 @@ afterEach(() => {
   site.ratings.ninetynine = { ...original.ratings.ninetynine };
 });
 
-const money = (value: number) => formatPrice(value).replace(/\s/g, " ");
-
 function dom(markup: string): HTMLElement {
   const el = document.createElement("div");
   el.innerHTML = markup;
   return el;
 }
-
-describe("Catálogo", () => {
-  it("agrupa por categoria, como na fonte (99Food)", () => {
-    expect(site.catalog.map((c) => c.id)).toEqual(["suco-de-laranja", "novos-sabores"]);
-    expect(site.catalog[0]?.description).toBe(
-      "Suco 100% natural, sem conservantes, água ou açúcar adicionados",
-    );
-    expect(site.catalog[1]?.description).toBe(
-      "Feito com polpa de frutas, não fermentado, não alcoólico, sem glúten",
-    );
-  });
-
-  it("laranja tem os 5 tamanhos com os preços de delivery", () => {
-    const laranja = site.catalog[0]?.products[0];
-    expect(laranja?.name).toBe("Laranja");
-    expect(laranja?.sizes).toEqual([
-      { size: "300 ml", price: 8.75 },
-      { size: "1 litro", price: 20.25 },
-      { size: "2 litros", price: 35.1 },
-      { size: "3,2 litros", price: 55.35 },
-      { size: "5 litros", price: 67.5 },
-    ]);
-  });
-
-  it("goiaba e caju: 1 litro a R$ 20,25 e sem foto (nunca reaproveitam a foto da laranja)", () => {
-    const novos = site.catalog[1]?.products ?? [];
-    expect(novos.map((p) => p.name)).toEqual(["Goiaba", "Caju"]);
-    for (const product of novos) {
-      expect(product.sizes).toEqual([{ size: "1 litro", price: 20.25 }]);
-      expect(product.images).toEqual([]);
-    }
-  });
-
-  it("a laranja usa as fotos de 300 ml e 1 L com imageScale 0,7 e 1", () => {
-    const images = site.catalog[0]?.products[0]?.images ?? [];
-    expect(images.map((i) => [i.src, i.imageScale])).toEqual([
-      ["/images/garrafa-300ml.webp", 0.7],
-      ["/images/garrafa-1l.webp", 1],
-    ]);
-  });
-
-  it("formata preços em reais", () => {
-    expect(money(8.75)).toBe("R$ 8,75");
-    expect(money(67.5)).toBe("R$ 67,50");
-  });
-
-  it("showPrices = true mostra preços e o rótulo de delivery", () => {
-    site.showPrices = true;
-    const markup = renderToStaticMarkup(<ProductList />).replace(/\u00a0/g, " ");
-    expect(markup).toContain("Preços de delivery (iFood e 99)");
-    for (const price of ["R$ 8,75", "R$ 20,25", "R$ 35,10", "R$ 55,35", "R$ 67,50"]) {
-      expect(markup).toContain(price);
-    }
-  });
-
-  it("showPrices = false não mostra nenhum preço", () => {
-    site.showPrices = false;
-    const markup = renderToStaticMarkup(<ProductList />);
-    expect(markup).not.toContain("R$");
-    expect(markup).not.toContain("Preços de delivery");
-    expect(markup).toContain("300 ml");
-  });
-
-  it("não tem carrinho nem checkout", () => {
-    const markup = renderToStaticMarkup(<ProductList />);
-    expect(markup).not.toMatch(/carrinho|checkout|comprar agora/i);
-  });
-
-  it("cards têm CTAs iFood, 99 e WhatsApp; links externos com target e rel corretos", () => {
-    const root = dom(renderToStaticMarkup(<ProductList />));
-    const text = root.textContent ?? "";
-    expect(text).toContain("Pedir pelo iFood");
-    expect(text).toContain("Pedir pelo 99");
-    expect(text).toContain("Falar no WhatsApp");
-    const links = root.querySelectorAll('a[href^="http"]');
-    expect(links.length).toBe(site.catalog.flatMap((c) => c.products).length * 3);
-    for (const link of links) {
-      expect(link.getAttribute("target")).toBe("_blank");
-      expect(link.getAttribute("rel")).toBe("noopener noreferrer");
-    }
-  });
-
-  it("some o CTA do canal quando o link está vazio", () => {
-    site.channels.ifood = "";
-    const text = dom(renderToStaticMarkup(<ProductList />)).textContent ?? "";
-    expect(text).not.toContain("Pedir pelo iFood");
-    expect(text).toContain("Pedir pelo 99");
-    site.channels.noveNove = "";
-    const text2 = dom(renderToStaticMarkup(<ProductList />)).textContent ?? "";
-    expect(text2).not.toContain("Pedir pelo 99");
-    expect(text2).toContain("Falar no WhatsApp");
-  });
-
-  it("versão compacta (home) não mostra botões de pedido", () => {
-    const text = dom(renderToStaticMarkup(<ProductList compact />)).textContent ?? "";
-    expect(text).not.toContain("Pedir pelo");
-    expect(text).not.toContain("Falar no WhatsApp");
-  });
-});
 
 describe("Avaliações", () => {
   it("só o Google está preenchido por padrão (4,4 · 35)", () => {
@@ -239,9 +136,9 @@ describe("Localização", () => {
     expect(screen.getAllByRole("img", { name: /Nota 4,4 de 5/ })).toHaveLength(2);
   });
 
-  it("/onde-comprar e o rodapé mostram o endereço", async () => {
-    await renderPage("/onde-comprar");
-    await screen.findByRole("heading", { name: site.pages["onde-comprar"].title });
+  it("/avaliacoes e o rodapé mostram o endereço", async () => {
+    await renderPage("/avaliacoes");
+    await screen.findByRole("heading", { name: site.pages.avaliacoes.title });
     expect(screen.getAllByText(expectedAddress).length).toBeGreaterThanOrEqual(2);
   });
 });

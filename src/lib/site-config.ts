@@ -6,24 +6,51 @@
 
 export type SiteImage = { src: string; alt: string; width: number; height: number };
 
-/** Foto de embalagem. imageScale = altura da garrafa dentro da área de imagem do card (1 = área inteira). */
-export type CatalogImage = SiteImage & { imageScale: number };
+export type Fruit = "laranja" | "caju" | "goiaba";
 
-export type SizeOption = { size: string; price: number };
+export type Category = { id: string; title: string; description: string; fruit: Fruit };
 
+/** Uma célula do grid de sucos = um item do catálogo (sabor + tamanho). */
 export type Product = {
+  /** Slug usado na âncora: /produtos#<id> */
   id: string;
+  category: string;
+  /** Acento de cor do suco (laranja, caju ou goiaba). */
+  fruit: Fruit;
   name: string;
-  /** Vazio = card sem foto (nunca reutilize a foto de outro sabor). */
-  images: CatalogImage[];
-  sizes: SizeOption[];
+  size: string;
+  price: number;
+  /** null = sem foto (a célula mantém um fundo verde-claro neutro; nunca reutilize a foto de outro sabor). */
+  image: SiteImage | null;
+  /** Altura da garrafa dentro da célula (1 = altura inteira). Todas as fotos estão aparadas, então a escala = proporção real entre embalagens. */
+  imageScale: number;
 };
 
-export type Category = {
+export type IllustrationKey =
+  | "process"
+  | "restaurants"
+  | "reviews"
+  | "flavorsFill"
+  | "catalogLeft"
+  | "catalogRight"
+  | "groupLaranja"
+  | "groupNovos";
+export type Illustration = { src: string; alt: string };
+
+export type Platform = "google" | "ifood" | "ninetynine";
+
+/** Comentário de cliente. example: true = dado fictício do modo protótipo (sempre exibido com selo). */
+export type Review = {
   id: string;
-  title: string;
-  description: string;
-  products: Product[];
+  platform: Platform;
+  /** Autor como aparece na plataforma */
+  author: string;
+  rating: 1 | 2 | 3 | 4 | 5;
+  /** Texto exato do comentário */
+  text: string;
+  date?: string;
+  url?: string;
+  example?: boolean;
 };
 
 export type Rating = { rating: number | ""; count: number | ""; url: string };
@@ -97,7 +124,6 @@ export const site = {
       "Olá, Prados! Sou de um restaurante e quero solicitar uma degustação do suco de laranja.",
     catalog: "Olá, Prados! Quero conhecer o catálogo e a tabela de atacado.",
     contact: "Olá, Prados! Gostaria de conversar com a equipe.",
-    buy: "Olá, Prados! Quero saber onde comprar o suco.",
     partner: "Olá, Prados! Quero conhecer o catálogo.",
   },
   hero: {
@@ -127,70 +153,279 @@ export const site = {
       { title: "Mais tempo", text: "Equipe livre para atender no horário de pico." },
     ],
   },
-  catalog: [
+  categories: [
     {
       id: "suco-de-laranja",
       title: "Suco de laranja",
       description: "Suco 100% natural, sem conservantes, água ou açúcar adicionados",
-      products: [
-        {
-          id: "laranja",
-          name: "Laranja",
-          // Fotos reais só de 300 ml e 1 L. Para 2 L, 3,2 L e 5 L, acrescente imagens aqui.
-          images: [
-            {
-              ...image(
-                "garrafa-300ml.webp",
-                "Garrafa de 300 ml de suco de laranja Prados",
-                332,
-                1000,
-              ),
-              imageScale: 0.7,
-            },
-            {
-              ...image(
-                "garrafa-1l.webp",
-                "Garrafa de 1 litro de suco de laranja Prados",
-                292,
-                1000,
-              ),
-              imageScale: 1,
-            },
-          ],
-          sizes: [
-            { size: "300 ml", price: 8.75 },
-            { size: "1 litro", price: 20.25 },
-            { size: "2 litros", price: 35.1 },
-            { size: "3,2 litros", price: 55.35 },
-            { size: "5 litros", price: 67.5 },
-          ],
-        },
-      ],
+      fruit: "laranja",
     },
     {
       id: "novos-sabores",
       title: "Novos sabores",
       description: "Feito com polpa de frutas, não fermentado, não alcoólico, sem glúten",
-      products: [
-        { id: "goiaba", name: "Goiaba", images: [], sizes: [{ size: "1 litro", price: 20.25 }] },
-        { id: "caju", name: "Caju", images: [], sizes: [{ size: "1 litro", price: 20.25 }] },
-      ],
+      fruit: "goiaba",
     },
   ] as Category[],
+  // Fotos em public/images/sucos/ (recortadas, fundo transparente). Preços: delivery 99Food.
+  products: [
+    {
+      id: "laranja-300ml",
+      fruit: "laranja",
+      category: "suco-de-laranja",
+      name: "Suco de laranja",
+      size: "300 ml",
+      price: 8.75,
+      image: image(
+        "sucos/laranja-300ml.webp",
+        "Garrafa de suco de laranja Prados, 300 ml",
+        224,
+        652,
+      ),
+      imageScale: 0.72,
+    },
+    {
+      id: "laranja-1l",
+      fruit: "laranja",
+      category: "suco-de-laranja",
+      name: "Suco de laranja",
+      size: "1 litro",
+      price: 20.25,
+      image: image("sucos/laranja-1l.webp", "Garrafa de suco de laranja Prados, 1 litro", 230, 776),
+      imageScale: 0.84,
+    },
+    {
+      id: "laranja-2l",
+      fruit: "laranja",
+      category: "suco-de-laranja",
+      name: "Suco de laranja",
+      size: "2 litros",
+      price: 35.1,
+      image: image(
+        "sucos/laranja-2l.webp",
+        "Garrafa de suco de laranja Prados, 2 litros",
+        282,
+        774,
+      ),
+      imageScale: 0.92,
+    },
+    {
+      id: "laranja-3-2l",
+      fruit: "laranja",
+      category: "suco-de-laranja",
+      name: "Suco de laranja",
+      size: "3,2 litros",
+      price: 55.35,
+      image: image(
+        "sucos/laranja-3-2l.webp",
+        "Garrafa de suco de laranja Prados, 3,2 litros",
+        292,
+        770,
+      ),
+      imageScale: 0.97,
+    },
+    {
+      id: "laranja-5l",
+      fruit: "laranja",
+      category: "suco-de-laranja",
+      name: "Suco de laranja",
+      size: "5 litros",
+      price: 67.5,
+      image: image(
+        "sucos/laranja-5l.webp",
+        "Garrafão de suco de laranja Prados, 5 litros",
+        372,
+        771,
+      ),
+      imageScale: 1,
+    },
+    {
+      id: "goiaba-1l",
+      fruit: "goiaba",
+      category: "novos-sabores",
+      name: "Suco de goiaba",
+      size: "1 litro",
+      price: 20.25,
+      image: image("sucos/goiaba-1l.webp", "Garrafa de suco de goiaba Prados, 1 litro", 210, 719),
+      imageScale: 0.84,
+    },
+    {
+      id: "caju-1l",
+      fruit: "caju",
+      category: "novos-sabores",
+      name: "Suco de caju",
+      size: "1 litro",
+      price: 20.25,
+      image: image("sucos/caju-1l.webp", "Garrafa de suco de caju Prados, 1 litro", 212, 720),
+      imageScale: 0.84,
+    },
+  ] as Product[],
   pricing: {
     label: "Preços de delivery (iFood e 99)",
     wholesaleNote: "Tabela de atacado para restaurantes sob consulta",
   },
+  // Espaços para ilustrações (vazio = forma decorativa suave). Coloque o arquivo em public/images/illustrations/
+  // e informe o caminho em src (ex.: "/images/illustrations/processo.svg") e um alt descritivo.
+  illustrations: {
+    process: { src: "", alt: "" },
+    restaurants: { src: "", alt: "" },
+    // decora a seção de avaliações
+    reviews: { src: "", alt: "" },
+    // Catálogo: cantos do cabeçalho da seção (esquerda e direita), perto de cada grupo de sabores,
+    // e a célula vazia no fim de uma fileira do grid (quadrada). Estilo sketch/cartoon.
+    catalogLeft: { src: "", alt: "" },
+    catalogRight: { src: "", alt: "" },
+    groupLaranja: { src: "", alt: "" },
+    groupNovos: { src: "", alt: "" },
+    flavorsFill: { src: "", alt: "" },
+  } as Record<IllustrationKey, Illustration>,
+  // Cabeçalho do catálogo (home e /produtos)
+  catalogHeader: {
+    eyebrow: "NOSSO CATÁLOGO",
+    titleA: "Feito de fruta.",
+    titleB: "Feito pra você.",
+    subtitle:
+      "Sucos naturais em vários tamanhos, para a sua mesa, o seu balcão e o seu restaurante.",
+  },
+  // ======== AVALIAÇÕES ========
+  // MODO PROTÓTIPO: enquanto true e sem comentários reais, a seção mostra dados FICTÍCIOS de exemplo,
+  // sempre com o selo "Exemplo (protótipo)". ANTES DE PUBLICAR: defina como false.
+  reviewsPrototype: true,
+  // Comentários. Itens com example: true são fictícios (só aparecem no modo protótipo). Se houver
+  // algum comentário real (sem example), só os reais são exibidos. Para publicar: apague os de exemplo
+  // e cadastre os reais (texto exato, autor como na plataforma, nota, data opcional, link opcional).
+  reviews: [
+    {
+      id: "ex-google-1",
+      platform: "google",
+      author: "Cliente exemplo",
+      rating: 5,
+      text: "Suco geladinho e saboroso. Chegou bem embalado.",
+      example: true,
+    },
+    {
+      id: "ex-google-2",
+      platform: "google",
+      author: "Cliente exemplo",
+      rating: 4,
+      text: "Ótimo para o dia a dia, a garrafa de 1 litro rende bastante.",
+      example: true,
+    },
+    {
+      id: "ex-ifood-1",
+      platform: "ifood",
+      author: "Cliente exemplo",
+      rating: 5,
+      text: "Atendimento educado e entrega no prazo.",
+      example: true,
+    },
+    {
+      id: "ex-ifood-2",
+      platform: "ifood",
+      author: "Cliente exemplo",
+      rating: 5,
+      text: "Gostei do sabor de goiaba, vou pedir de novo.",
+      example: true,
+    },
+    {
+      id: "ex-99-1",
+      platform: "ninetynine",
+      author: "Cliente exemplo",
+      rating: 4,
+      text: "Bom para servir no restaurante, o pessoal gostou.",
+      example: true,
+    },
+    {
+      id: "ex-99-2",
+      platform: "ninetynine",
+      author: "Cliente exemplo",
+      rating: 5,
+      text: "Preço justo e suco bem gostoso.",
+      example: true,
+    },
+  ] as Review[],
+  // Notas FICTÍCIAS de exemplo (só no modo protótipo e só quando site.ratings.<plataforma> estiver vazio)
+  ratingExamples: {
+    ifood: { rating: 4.8, count: 120 },
+    ninetynine: { rating: 4.7, count: 85 },
+  },
+  // Temas citados nas avaliações do Google (REAL, fonte: Google, coletado em 2026-11-22)
+  reviewThemes: [
+    { label: "suco de laranja", count: 4 },
+    { label: "ambiente limpo", count: 3 },
+    { label: "lugar agradável", count: 2 },
+    { label: "polpa", count: 2 },
+    { label: "educado", count: 2 },
+  ],
+  reviewsText: {
+    title: "O que dizem nossos clientes",
+    subtitle: "Notas das plataformas e comentários de quem já pediu.",
+    themesCaption: "Temas citados nas avaliações do Google",
+    exampleBadge: "Exemplo (protótipo)",
+    googleLink: "Ver no Google Maps",
+    platforms: { google: "Google", ifood: "iFood", ninetynine: "99" },
+  },
+  // Faixas de foto em largura total. focus = object-position (desktop / celular).
+  bands: {
+    orchard: {
+      srcSet: "/images/pomar-1600.webp 1600w, /images/pomar-2048.webp 2048w",
+      src: "/images/pomar-1600.webp",
+      width: 2048,
+      height: 768,
+      alt: "Vista aérea de pomar de laranjeiras ao entardecer",
+      focus: { desktop: "50% 50%", mobile: "42% 50%" },
+    },
+    breakfast: {
+      srcSet: "/images/cafe-1600.webp 1600w, /images/cafe-2048.webp 2048w",
+      src: "/images/cafe-1600.webp",
+      width: 2048,
+      height: 768,
+      alt: "Mesa de madeira ao ar livre, vista de cima, com cesta de laranjas, copos e jarra de suco de laranja, laranjas cortadas, hortelã e pão fatiado",
+      focus: { desktop: "50% 50%", mobile: "50% 50%" },
+    },
+  },
+  home: {
+    flavors: { viewAll: "Ver catálogo completo" },
+    process: {
+      id: "como-fazemos",
+      eyebrow: "COMO FAZEMOS",
+      title: "Da laranja ao seu copo.",
+      description: "O caminho do suco, de forma simples.",
+      steps: [
+        { title: "A laranja", text: "Tudo começa pela laranja." },
+        { title: "Espremida", text: "A laranja é espremida para virar suco." },
+        { title: "Engarrafada", text: "O suco é engarrafado em tamanhos de 300 ml a 5 litros." },
+        {
+          title: "Mantido refrigerado",
+          text: "O suco é um produto refrigerado e segue assim até chegar a você.",
+        },
+      ],
+      coldChainTitle: "Cadeia de frio",
+      coldChainText:
+        "Por ser refrigerado, o suco deve ser guardado na geladeira assim que chegar ao restaurante.",
+    },
+    band: {
+      text: "Suco de laranja natural, direto para a sua mesa.",
+      cta: "Como fazemos",
+    },
+    finalCta: {
+      title: "Experimente a Prados.",
+      text: "Peça pelo iFood, pelo 99 ou fale com a gente.",
+    },
+  },
   navigation: [
     { label: "Produtos", to: "/produtos" },
     { label: "Para restaurantes", to: "/restaurantes" },
-    { label: "Onde comprar", to: "/onde-comprar" },
+    { label: "Avaliações", to: "/avaliacoes" },
     { label: "Contato", to: "/contato" },
   ] as const,
   cta: {
     tasting: "Solicitar degustação",
     ifood: "Pedir pelo iFood",
     noveNove: "Pedir pelo 99",
+    // rótulos curtos dos cards de produto
+    ifoodShort: "iFood",
+    noveNoveShort: "99",
     whatsapp: "Falar no WhatsApp",
     directions: "Como chegar",
   },
@@ -201,12 +436,8 @@ export const site = {
         "Suco de laranja natural em Goiânia, de 300 ml a 5 litros, para restaurantes. Padronização, rendimento e menos mão de obra. Solicite uma degustação.",
     },
     produtos: {
-      eyebrow: "PRODUTOS",
-      title: "Catálogo Prados",
-      description: "Suco de laranja de 300 ml a 5 litros, além de goiaba e caju.",
       metaDescription:
         "Catálogo de sucos Prados em Goiânia: laranja de 300 ml a 5 litros, goiaba e caju. Tabela de atacado para restaurantes sob consulta.",
-      cta: "Pedir a tabela de atacado",
     },
     restaurantes: {
       eyebrow: "PARA RESTAURANTES",
@@ -243,20 +474,12 @@ export const site = {
         667,
       ),
     },
-    "onde-comprar": {
-      eyebrow: "ONDE COMPRAR",
-      title: "Escolha como comprar.",
-      description: "Peça pelos aplicativos ou fale direto com a Prados pelo WhatsApp.",
+    avaliacoes: {
+      eyebrow: "AVALIAÇÕES",
+      title: "O que dizem nossos clientes",
+      description: "Notas das plataformas e comentários de quem já pediu.",
       metaDescription:
-        "Onde comprar o suco de laranja Prados: iFood, 99 e WhatsApp. Restaurantes podem pedir a tabela de atacado.",
-      whatsappTitle: "WhatsApp",
-      whatsappText: "Atacado, degustação e dúvidas: fale direto com a Prados.",
-      whatsappCta: "Chamar no WhatsApp",
-      ifoodTitle: "iFood",
-      ifoodText: "Peça pelo aplicativo.",
-      noveNoveTitle: "99",
-      noveNoveText: "Peça pelo aplicativo.",
-      openCta: "Abrir",
+        "Avaliações da Prados Sucos Naturais em Goiânia: nota no Google e temas citados pelos clientes.",
     },
     contato: {
       eyebrow: "CONTATO",

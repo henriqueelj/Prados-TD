@@ -1,7 +1,8 @@
 import type { CSSProperties } from "react";
 import { ratingAriaLabel, ratingText, type RatingEntry } from "@/lib/ratings";
 
-function Stars({ rating }: { rating: number }) {
+/** Cinco estrelas decorativas, com preenchimento proporcional à nota (ex.: 4,4). */
+export function Stars({ rating }: { rating: number }) {
   const star = (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8L12 2.5z" />
@@ -21,10 +22,17 @@ function Stars({ rating }: { rating: number }) {
   );
 }
 
-type Props = { entry: RatingEntry; compact?: boolean; link?: boolean };
+type Props = {
+  entry: RatingEntry;
+  compact?: boolean;
+  /** Link externo (entry.url, em nova aba). */
+  link?: boolean;
+  /** Link interno/âncora (ex.: "#avaliacoes"); tem prioridade sobre entry.url. */
+  href?: string;
+};
 
 /** Estrelas decorativas + "4,4 · 35 avaliações no Google". O aria-label traz a nota por extenso. */
-export function RatingBadge({ entry, compact = false, link = true }: Props) {
+export function RatingBadge({ entry, compact = false, link = true, href }: Props) {
   const content = (
     <span
       className={compact ? "rating rating-compact" : "rating"}
@@ -37,6 +45,13 @@ export function RatingBadge({ entry, compact = false, link = true }: Props) {
       </span>
     </span>
   );
+  if (href) {
+    return (
+      <a className="rating-link" href={href}>
+        {content}
+      </a>
+    );
+  }
   if (link && entry.url) {
     return (
       <a className="rating-link" href={entry.url} target="_blank" rel="noopener noreferrer">

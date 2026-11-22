@@ -1,11 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { CatalogHeader } from "@/components/catalog-header";
+import { JuiceGrid } from "@/components/juice-grid";
 import { PageShell } from "@/components/page-shell";
-import { ProductList } from "@/components/product-list";
 import { pageHead } from "@/lib/seo";
 import { site } from "@/lib/site-config";
-import { whatsappLink } from "@/lib/whatsapp";
 
 const page = site.pages.produtos;
 
@@ -17,23 +15,12 @@ export const Route = createFileRoute("/produtos")({
 function Produtos() {
   return (
     <PageShell>
-      <section className="page-intro">
-        <p className="eyebrow">{page.eyebrow}</p>
-        <h1>{page.title}</h1>
-        <p className="lede">{page.description}</p>
-      </section>
-      <section className="section" aria-label="Lista de produtos">
-        <ProductList headingLevel={2} />
-        <p className="wholesale-note">{site.pricing.wholesaleNote}</p>
-        <div className="section-action">
-          <Button asChild variant="prados" size="pill">
-            <a href={whatsappLink(site.messages.catalog)} target="_blank" rel="noopener noreferrer">
-              {page.cta}
-              <ArrowUpRight aria-hidden="true" />
-            </a>
-          </Button>
-        </div>
-      </section>
+      <div className="band band-surface">
+        <section className="section catalog-section" aria-label="Catálogo de sucos">
+          <CatalogHeader as="h1" />
+          <JuiceGrid mode="catalog" />
+        </section>
+      </div>
     </PageShell>
   );
 }

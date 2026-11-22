@@ -44,20 +44,22 @@ function Restaurantes() {
         />
       </section>
 
-      <section className="section" aria-labelledby="objection-title">
-        <h2 id="objection-title" className="section-title">
-          {page.objectionTitle}
-        </h2>
-        <p className="lede">{page.objectionIntro}</p>
-        <ul className="benefits-grid">
-          {page.points.map((point) => (
-            <li key={point.title} className="benefit-card">
-              <h3>{point.title}</h3>
-              <p>{point.text}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <div className="band band-alt">
+        <section className="section" aria-labelledby="objection-title">
+          <h2 id="objection-title" className="section-title">
+            {page.objectionTitle}
+          </h2>
+          <p className="lede">{page.objectionIntro}</p>
+          <ul className="benefits-grid">
+            {page.points.map((point) => (
+              <li key={point.title} className="benefit-card">
+                <h3>{point.title}</h3>
+                <p>{point.text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
 
       <section className="section form-section" aria-labelledby="form-title">
         <h2 id="form-title" className="section-title">
