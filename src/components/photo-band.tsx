@@ -23,6 +23,7 @@ export function PhotoBand({ name, side, decorative = false, children }: Props) {
       style={{ "--pos": band.focus.desktop, "--pos-m": band.focus.mobile } as CSSProperties}
     >
       <img
+        className="band-img"
         src={band.src}
         srcSet={band.srcSet}
         sizes="100vw"
@@ -34,7 +35,7 @@ export function PhotoBand({ name, side, decorative = false, children }: Props) {
       />
       <div className={`photo-band-overlay photo-band-overlay-${side}`} aria-hidden="true" />
       <div className={`photo-band-content photo-band-content-${side}`}>
-        <div className="photo-band-copy">{children}</div>
+        <div className="photo-band-copy reveal">{children}</div>
       </div>
     </section>
   );

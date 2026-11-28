@@ -53,8 +53,9 @@ function Index() {
               </Button>
             </div>
           </div>
-          <div className="hero-art parallax">
-            <div className="hero-copo">
+          <div className="hero-art">
+            <div className="hero-disc parallax-slow" aria-hidden="true" />
+            <div className="hero-copo parallax">
               <IllustrationSlot name="hero" />
               <img
                 src={hero.image.src}
@@ -81,6 +82,60 @@ function Index() {
         </div>
       )}
 
+      {/* 2b. Restaurantes: foco de conversão */}
+      <section className="section restaurants" aria-labelledby="restaurants-title">
+        <div className="restaurants-copy">
+          <p className="eyebrow">{home.restaurants.eyebrow}</p>
+          <h2 id="restaurants-title" className="section-title">
+            {home.restaurants.title}
+          </h2>
+          <p className="lede">{home.restaurants.text}</p>
+          <ul className="restaurants-points">
+            {home.restaurants.points.map((point) => (
+              <li key={point.title} className="reveal">
+                <h3>{point.title}</h3>
+                <p>{point.text}</p>
+              </li>
+            ))}
+          </ul>
+          <div className="hero-actions">
+            <Button asChild variant="prados" size="pill">
+              <a href={tasting} target="_blank" rel="noopener noreferrer">
+                {home.restaurants.cta}
+                <ArrowUpRight aria-hidden="true" />
+              </a>
+            </Button>
+            <Button asChild variant="outline" size="pill" className="hero-secondary">
+              <Link to="/produtos">{home.restaurants.secondary}</Link>
+            </Button>
+          </div>
+        </div>
+        <div className="restaurants-art" aria-hidden="true">
+          <div className="restaurants-disc parallax-slow" />
+          {(
+            [
+              ["laranja-5l", "bottle-back parallax-slow"],
+              ["laranja-1l", "bottle-mid parallax"],
+              ["laranja-300ml", "bottle-front parallax-fast"],
+            ] as const
+          ).map(([id, cls]) => {
+            const p = site.products.find((x) => x.id === id);
+            return p?.image ? (
+              <img
+                key={id}
+                className={`restaurants-bottle ${cls}`}
+                src={p.image.src}
+                alt=""
+                width={p.image.width}
+                height={p.image.height}
+                loading="lazy"
+                decoding="async"
+              />
+            ) : null;
+          })}
+        </div>
+      </section>
+
       {/* 3. Catálogo: cards individuais por sabor */}
       <div className="band band-surface">
         <section className="section catalog-section" aria-labelledby="flavors-title">
@@ -99,7 +154,7 @@ function Index() {
           <p className="lede">{home.process.description}</p>
           <ol className="process-list">
             {home.process.steps.map((step) => (
-              <li key={step.title}>
+              <li key={step.title} className="reveal">
                 <h3>{step.title}</h3>
                 <p>{step.text}</p>
               </li>

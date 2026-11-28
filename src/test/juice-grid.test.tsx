@@ -345,9 +345,9 @@ describe("Páginas", () => {
     expect(document.querySelectorAll(".illustration").length).toBe(6);
     expect(document.querySelector(".illustration-blob")).toBeNull();
     expect(document.querySelector(".juice-fill")).toBeNull();
-    // a seção "Para restaurantes" não existe mais na home
+    // a seção de restaurantes (nova, com foco em conversão) existe na home; a antiga com foto não
     expect(document.querySelector(".restaurants-visual")).toBeNull();
-    expect(document.getElementById("restaurants-title")).toBeNull();
+    expect(document.getElementById("restaurants-title")).not.toBeNull();
   });
 });
 

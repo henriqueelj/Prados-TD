@@ -342,6 +342,20 @@ export const site = {
       coldChainText:
         "Por ser refrigerado, o suco deve ser guardado na geladeira assim que chegar ao restaurante.",
     },
+    // Seção para restaurantes: só afirmações que o site já faz (tamanhos, cozinha, degustação, atacado).
+    restaurants: {
+      eyebrow: "PARA RESTAURANTES",
+      title: "Suco de laranja pronto para o seu salão.",
+      text: "Do copo de 300 ml ao garrafão de 5 litros, o suco chega para a sua operação.",
+      points: [
+        { title: "Tamanhos para cada operação", text: "De 300 ml a 5 litros." },
+        { title: "Menos trabalho na cozinha", text: "Padronização no dia a dia do restaurante." },
+        { title: "Degustação", text: "Prove o suco antes de decidir." },
+        { title: "Tabela de atacado", text: "Sob consulta, pelo WhatsApp." },
+      ],
+      cta: "Solicitar degustação",
+      secondary: "Ver catálogo",
+    },
     // Headers com foto. Frases sem números, metas ou parcerias; se precisar de um dado factual, use [PLACEHOLDER].
     band: {
       title: "Laranja de verdade, do pomar ao copo.",

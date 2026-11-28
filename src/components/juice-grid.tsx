@@ -94,7 +94,7 @@ function JuiceGroup({ category, mode }: { category: Category; mode: Mode }) {
           <li
             key={product.id}
             id={mode === "catalog" ? product.id : undefined}
-            className="juice-cell"
+            className="juice-cell reveal"
             data-fruit={product.fruit}
           >
             {mode === "home" ? (

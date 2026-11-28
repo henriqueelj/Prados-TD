@@ -1675,3 +1675,617 @@ h3 {
 .header-order {
   font-weight: 600;
 }
+
+/* ================= Movimento cinematográfico (scroll) =================
+   Tudo em CSS scroll-driven (roda no compositor, leve no celular). Sem suporte do navegador, a página
+   fica estática e completa. prefers-reduced-motion desliga tudo no fim. */
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 60;
+  height: 3px;
+  background: var(--cta);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+@keyframes progress-grow {
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes drift-slow {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-14px);
+  }
+}
+@keyframes drift-fast {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-70px);
+  }
+}
+@keyframes band-pan {
+  from {
+    transform: translateY(-5%) scale(1.14);
+  }
+  to {
+    transform: translateY(5%) scale(1.04);
+  }
+}
+@keyframes view-drift {
+  from {
+    transform: translateY(40px);
+  }
+  to {
+    transform: translateY(-40px);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    animation: progress-grow linear both;
+    animation-timeline: scroll(root block);
+  }
+  .parallax-slow {
+    animation: drift-slow linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 900px;
+  }
+  .parallax-fast {
+    animation: drift-fast linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 900px;
+  }
+  /* na seção de restaurantes as camadas andam conforme a seção atravessa a tela */
+  .restaurants-art .parallax,
+  .restaurants-art .parallax-fast {
+    animation: view-drift linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+  }
+  .restaurants-art .parallax-slow {
+    animation: drift-slow linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+  }
+  .band-img {
+    animation: band-pan linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+    will-change: transform;
+  }
+  .reveal {
+    animation-range: entry 5% entry 55%;
+  }
+  .process-list li:nth-child(2n),
+  .restaurants-points li:nth-child(2n) {
+    animation-range: entry 15% entry 65%;
+  }
+  .juice-cell:nth-child(3n + 2) {
+    animation-range: entry 10% entry 60%;
+  }
+  .juice-cell:nth-child(3n) {
+    animation-range: entry 15% entry 65%;
+  }
+}
+/* entrada escalonada do hero */
+.hero-copy > * {
+  animation: fade-up 0.7s ease-out both;
+}
+.hero-copy > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+.hero-copy > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+.hero-copy > :nth-child(4) {
+  animation-delay: 0.24s;
+}
+.hero-disc {
+  position: absolute;
+  z-index: 0;
+  right: 0;
+  top: 50%;
+  width: calc(var(--copo-h) * 1.3);
+  aspect-ratio: 1;
+  margin-top: calc(var(--copo-h) * -0.65);
+  border-radius: 50%;
+  background: var(--section-alt);
+}
+
+/* ---- Restaurantes ---- */
+.restaurants {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 56px;
+  align-items: center;
+}
+.restaurants-points {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 28px 0 32px;
+}
+.restaurants-points li {
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--cta);
+  border-radius: 16px;
+  background: var(--surface);
+  transition:
+    transform 260ms,
+    box-shadow 260ms;
+}
+@media (hover: hover) {
+  .restaurants-points li:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-soft);
+  }
+}
+.restaurants-points h3 {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.restaurants-points p {
+  margin-top: 4px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+.restaurants-art {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 440px;
+}
+.restaurants-disc {
+  position: absolute;
+  inset: 4% 4% 6%;
+  border-radius: 50%;
+  background: var(--section-alt);
+}
+.restaurants-bottle {
+  position: relative;
+  z-index: 1;
+  width: auto;
+  object-fit: contain;
+}
+.bottle-back {
+  height: 400px;
+  margin-right: -18px;
+}
+.bottle-mid {
+  height: 320px;
+  margin-right: -14px;
+}
+.bottle-front {
+  height: 200px;
+}
+@media (max-width: 899px) {
+  .restaurants {
+    grid-template-columns: 1fr;
+  }
+  .restaurants-points {
+    grid-template-columns: 1fr;
+  }
+  .restaurants-art {
+    min-height: 320px;
+  }
+  .bottle-back {
+    height: 290px;
+  }
+  .bottle-mid {
+    height: 230px;
+  }
+  .bottle-front {
+    height: 150px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress,
+  .parallax-slow,
+  .parallax-fast,
+  .band-img,
+  .hero-copy > *,
+  .restaurants-art * {
+    animation: none !important;
+    transform: none !important;
+  }
+  .scroll-progress {
+    display: none;
+  }
+}
+
+/* ================= Interatividade e microinterações ================= */
+
+/* ---- Header: encolhe levemente e ganha sombra ao rolar (a logo mantém o tamanho) ---- */
+@keyframes header-shrink {
+  to {
+    box-shadow: 0 6px 24px color-mix(in oklab, var(--forest) 12%, transparent);
+    background: color-mix(in oklab, var(--background) 97%, transparent);
+  }
+}
+@keyframes header-inner-shrink {
+  to {
+    padding-block: 10px;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .site-header {
+    animation: header-shrink linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 120px;
+  }
+  .site-header .header-inner {
+    animation: header-inner-shrink linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 120px;
+  }
+}
+
+/* ---- Menu mobile: links entram em sequência quando o painel abre ---- */
+.mobile-nav-link {
+  display: inline-block;
+  animation: fade-up 0.4s ease-out both;
+  transition:
+    color 200ms,
+    transform 200ms;
+}
+nav[aria-label="Menu móvel"] > :nth-child(1) .mobile-nav-link {
+  animation-delay: 0.12s;
+}
+nav[aria-label="Menu móvel"] > :nth-child(2) .mobile-nav-link {
+  animation-delay: 0.2s;
+}
+nav[aria-label="Menu móvel"] > :nth-child(3) .mobile-nav-link {
+  animation-delay: 0.28s;
+}
+.mobile-nav-link:hover {
+  scale: 1.05;
+}
+
+/* ---- Faixas: velocidades diferentes (pomar mais lento, café mais fundo) ---- */
+@keyframes band-pan-deep {
+  from {
+    transform: translateY(-9%) scale(1.22);
+  }
+  to {
+    transform: translateY(9%) scale(1.06);
+  }
+}
+@supports (animation-timeline: view()) {
+  .photo-band-breakfast .band-img {
+    animation-name: band-pan-deep;
+  }
+}
+
+/* ---- Catálogo: toque, foco e troca de aba com transição ---- */
+.juice-cell {
+  -webkit-tap-highlight-color: transparent;
+}
+.juice-cell:active {
+  transform: translateY(-2px);
+  scale: 0.98;
+}
+.juice-cell:focus-within {
+  transform: translateY(-4px);
+  box-shadow:
+    0 2px 4px color-mix(in oklab, var(--forest) 8%, transparent),
+    0 20px 44px color-mix(in oklab, var(--forest) 12%, transparent);
+}
+.juice-cell:active .juice-stage img {
+  transform: translateX(-50%) scale(1.03);
+}
+.tabpanel:not([hidden]) {
+  animation: fade-up 0.4s ease-out both;
+}
+.tab {
+  transition:
+    background-color 200ms,
+    color 200ms,
+    border-color 200ms,
+    transform 200ms;
+}
+.tab:active {
+  scale: 0.98;
+}
+.juice-price {
+  transition: transform 260ms;
+  transform-origin: left center;
+}
+.juice-cell:hover .juice-price {
+  transform: scale(1.04);
+}
+
+/* ---- Botões e links: elevação, seta que se desloca e foco visível ---- */
+.btn-forest,
+.hero-secondary,
+.juice-chip,
+.nav-link {
+  transition:
+    background-color 200ms,
+    color 200ms,
+    border-color 200ms,
+    transform 220ms,
+    box-shadow 220ms;
+}
+.btn-forest svg,
+.hero-actions a svg,
+.where-compact a svg,
+.juice-chip svg {
+  transition: transform 220ms;
+}
+@media (hover: hover) {
+  .btn-forest:hover,
+  .hero-secondary:hover {
+    scale: 1.05;
+  }
+  .btn-forest:hover svg,
+  .hero-actions a:hover svg,
+  .where-compact a:hover svg,
+  .juice-chip:hover svg {
+    transform: translate(2px, -2px);
+  }
+  .nav-link {
+    position: relative;
+  }
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 2px;
+    background: var(--cta);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 240ms;
+  }
+  .nav-link:hover::after,
+  .nav-link[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+}
+.btn-forest:active,
+.hero-secondary:active,
+.juice-chip:active {
+  scale: 0.98;
+}
+a:focus-visible,
+button:focus-visible,
+[role="tab"]:focus-visible {
+  outline: 3px solid var(--accent-ink);
+  outline-offset: 3px;
+  border-radius: 999px;
+}
+.photo-band a:focus-visible {
+  outline-color: var(--surface);
+}
+
+/* ---- iFood, 99 e "Como chegar": destaque discreto no hover ---- */
+@media (hover: hover) {
+  .juice-chip:hover {
+    scale: 1.05;
+    border-color: var(--forest);
+    background: color-mix(in oklab, var(--cta) 22%, transparent);
+    box-shadow: 0 6px 16px color-mix(in oklab, var(--cta) 35%, transparent);
+  }
+  .where-compact .hero-secondary:hover {
+    background: color-mix(in oklab, var(--cta) 22%, var(--card));
+    box-shadow: 0 6px 16px color-mix(in oklab, var(--cta) 30%, transparent);
+  }
+}
+
+/* ---- Sketch: "pincelada" que revela a ilustração ao entrar na tela ---- */
+@keyframes sketch-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0.4;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+}
+.illustration-hero {
+  animation: sketch-wipe 1.3s 0.5s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@supports (animation-timeline: view()) {
+  .illustration:not(.illustration-hero) img {
+    animation: sketch-wipe linear both;
+    animation-timeline: view();
+    animation-range: entry 10% entry 80%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  .site-header .header-inner,
+  .mobile-nav-link,
+  .tabpanel,
+  .illustration,
+  .illustration img {
+    animation: none !important;
+    clip-path: none !important;
+  }
+  .btn-forest:hover,
+  .hero-secondary:hover,
+  .juice-chip:hover,
+  .juice-cell:active,
+  .juice-cell:hover .juice-price,
+  .btn-forest:hover svg,
+  .hero-actions a:hover svg,
+  .where-compact a:hover svg,
+  .juice-chip:hover svg,
+  .mobile-nav-link:hover {
+    transform: none !important;
+  }
+}
+
+/* reveal termina sem "forwards" para o hover/tap (transform) dos cards continuar funcionando */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation-fill-mode: backwards;
+  }
+}
+
+/* ================= Escala nos elementos clicáveis (propriedade `scale`, não mexe no layout) ================= */
+.sketch-boil-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* ilustrações: o filtro só existe enquanto estão na tela (ver sketch-boil.tsx) */
+.illustration img.is-boiling {
+  filter: url(#sketch-boil);
+}
+
+.cursor-pointer,
+.btn-forest,
+.hero-secondary,
+.juice-chip,
+.nav-link,
+.tab,
+.juice-cell:has(.juice-link) {
+  transform-origin: center;
+  transition:
+    background-color 200ms ease-out,
+    color 200ms ease-out,
+    border-color 200ms ease-out,
+    box-shadow 200ms ease-out,
+    translate 250ms ease-out,
+    transform 260ms ease-out,
+    scale 200ms ease-out;
+}
+@media (hover: hover) {
+  .cursor-pointer:hover,
+  .btn-forest:hover,
+  .hero-secondary:hover,
+  .juice-chip:hover,
+  .nav-link:hover,
+  .tab:hover {
+    scale: 1.05;
+  }
+  .juice-cell:has(.juice-link):hover {
+    scale: 1.04;
+  }
+}
+.cursor-pointer:focus-visible,
+.btn-forest:focus-visible,
+.hero-secondary:focus-visible,
+.juice-chip:focus-visible,
+.nav-link:focus-visible,
+.tab:focus-visible {
+  scale: 1.05;
+}
+.juice-cell:has(.juice-link):focus-within {
+  scale: 1.04;
+}
+.cursor-pointer:active,
+.btn-forest:active,
+.hero-secondary:active,
+.juice-chip:active,
+.nav-link:active,
+.tab:active,
+.juice-cell:has(.juice-link):active {
+  scale: 0.98;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cursor-pointer,
+  .btn-forest,
+  .hero-secondary,
+  .juice-chip,
+  .nav-link,
+  .tab,
+  .juice-cell,
+  .mobile-nav-link {
+    scale: none !important;
+  }
+  .illustration img.is-boiling {
+    filter: none;
+  }
+}
+
+/* ================= Cards de suco: aumentam e ganham destaque no hover/foco =================
+   Usa a propriedade `scale` (separada de `transform`, então não briga com os reveals). A garrafa só é
+   escalada junto com o card: nenhum filtro, recorte ou distorção. Nenhum contêiner pai corta o card. */
+.juice-cell {
+  position: relative;
+  transform-origin: center;
+  transition:
+    scale 250ms ease-out,
+    transform 250ms ease-out,
+    box-shadow 250ms ease-out,
+    opacity 250ms ease-out;
+}
+/* sem zoom duplo na imagem: quem cresce é o card inteiro */
+.juice-cell:hover .juice-stage img,
+.juice-cell:active .juice-stage img {
+  transform: translateX(-50%);
+}
+@media (hover: hover) {
+  .juice-cell:hover,
+  .juice-cell:has(.juice-link):hover {
+    z-index: 5;
+    scale: 1.07;
+    box-shadow:
+      0 4px 10px color-mix(in oklab, var(--forest) 10%, transparent),
+      0 28px 56px color-mix(in oklab, var(--forest) 22%, transparent);
+  }
+  /* os vizinhos esmaecem um pouco (só opacidade: cores e texto não mudam) */
+  .juice-grid:has(.juice-cell:hover) .juice-cell:not(:hover) {
+    opacity: 0.85;
+  }
+}
+/* foco por teclado: mesmo destaque */
+.juice-cell:has(:focus-visible),
+.juice-cell:has(.juice-link):has(:focus-visible) {
+  z-index: 5;
+  scale: 1.07;
+  box-shadow:
+    0 4px 10px color-mix(in oklab, var(--forest) 10%, transparent),
+    0 28px 56px color-mix(in oklab, var(--forest) 22%, transparent);
+}
+.juice-grid:has(.juice-cell:has(:focus-visible)) .juice-cell:not(:has(:focus-visible)) {
+  opacity: 0.85;
+}
+/* toque: leve feedback (sem depender de hover) */
+.juice-cell:active,
+.juice-cell:has(.juice-link):active {
+  scale: 0.98;
+}
+
+/* ---- Seção de restaurantes: garrafas ampliam no hover (decorativas; sem sombra, para não
+   desenhar uma caixa em volta da imagem recortada) ---- */
+.restaurants-bottle {
+  transform-origin: center bottom;
+  transition: scale 250ms ease-out;
+}
+@media (hover: hover) {
+  .restaurants-bottle:hover {
+    z-index: 3;
+    scale: 1.06;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .juice-cell,
+  .juice-cell:hover,
+  .juice-cell:has(:focus-visible),
+  .juice-cell:active,
+  .restaurants-bottle:hover {
+    scale: none !important;
+  }
+  .juice-grid .juice-cell {
+    opacity: 1 !important;
+  }
+}
