@@ -92,7 +92,52 @@ const ratings: Record<"google" | "ifood" | "ninetynine", Rating> = {
   ninetynine: { rating: 4.9, count: "50+", url: noveNoveUrl },
 };
 
+/**
+ * Programa de fidelidade DEMONSTRATIVO (trabalho acadêmico): tudo roda no navegador, sem servidor.
+ * Pontos de uma venda = piso do valor pago (1 ponto por R$ 1). Resgate de um produto = 10 × piso do preço.
+ * Os brindes são todos os itens de `products` que têm preço; nada aqui repete valores de produto.
+ */
+const loyalty = {
+  enabled: true,
+  demoMode: true,
+  showInMenu: true,
+  pointsPerReal: 1,
+  rewardMultiplier: 10,
+  rounding: "floor" as const,
+  /** Multiplicador de pontos por tamanho (chave = tamanho do produto, ex.: "1 litro"). Padrão 1. */
+  bonusBySize: {} as Record<string, number>,
+  /** PIN do balcão: apenas para demonstração, sem segurança real. */
+  pin: "1234",
+  copy: {
+    eyebrow: "FIDELIDADE",
+    title: "Seu cartão Prados",
+    subtitle: "Acumule pontos nas compras no balcão e troque por suco.",
+    demoBadge: "Demonstração",
+    howTitle: "Como funciona",
+    steps: [
+      { title: "Compre no balcão", text: "Receba o código no talão." },
+      { title: "Informe o código", text: "Os pontos entram no seu cartão." },
+      { title: "Troque por suco", text: "Escolha o brinde e mostre o voucher no balcão." },
+    ],
+    rules:
+      "1 ponto a cada R$ 1 pago no balcão. Pedidos de iFood e 99 não contam. Pontos sem validade.",
+    privacy: "Sem cadastro e sem CPF: os dados ficam só neste aparelho.",
+    strip: {
+      title: "Compre, acumule pontos e troque por suco.",
+      text: "Seu cartão de fidelidade, sem cadastro.",
+      cta: "Ver meu cartão",
+    },
+  },
+  whatsapp: {
+    intro: "Olá, Prados! Segue o comprovante do meu cartão de fidelidade.",
+    balance: "Saldo",
+    recent: "Últimos movimentos",
+    empty: "Ainda não tenho movimentos.",
+  },
+};
+
 export const site = {
+  loyalty,
   name: "Prados Sucos Naturais",
   slogan: "Do pomar ao seu copo",
   // Logo original, sem redimensionar nem comprimir (src/assets/logo-prados.png, 1780×699)
@@ -360,7 +405,7 @@ export const site = {
     band: {
       title: "Laranja de verdade, do pomar ao copo.",
       text: "Suco de laranja natural, simples e fresco, para a sua mesa e o seu balcão.",
-      cta: "Saiba mais",
+      cta: "Solicitar degustação",
     },
     finalCta: {
       title: "Feito aqui, pra quem é daqui.",
@@ -371,7 +416,11 @@ export const site = {
   navigation: [
     { label: "Produtos", to: "/produtos" },
     { label: "Avaliações", to: "/avaliacoes" },
+    { label: "Página principal", to: "/" },
     { label: "Contato", to: "/contato" },
+    ...(loyalty.enabled && loyalty.showInMenu
+      ? [{ label: "Fidelidade", to: "/fidelidade" } as const]
+      : []),
   ] as const,
   cta: {
     tasting: "Solicitar degustação",

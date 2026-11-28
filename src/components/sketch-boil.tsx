@@ -10,6 +10,30 @@ const STEP_MS = 110; // ~9 quadros por segundo, em passos discretos
  * Com prefers-reduced-motion as ilustrações ficam estáticas.
  */
 export function SketchBoil() {
+  // Flutuar contínuo (ex.: ilustração do hero): marca `is-floating` só enquanto o elemento está na tela;
+  // o CSS pausa a animação fora dela. Sem movimento quando o usuário prefere menos animação.
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof IntersectionObserver === "undefined") return;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    const targets = Array.from(document.querySelectorAll<HTMLElement>("[data-float]"));
+    if (!reduce || targets.length === 0) return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        entry.target.classList.toggle("is-floating", entry.isIntersecting && !reduce.matches);
+      }
+    });
+    targets.forEach((el) => observer.observe(el));
+    const onChange = () => {
+      if (reduce.matches) targets.forEach((el) => el.classList.remove("is-floating"));
+    };
+    reduce.addEventListener?.("change", onChange);
+    return () => {
+      observer.disconnect();
+      reduce.removeEventListener?.("change", onChange);
+      targets.forEach((el) => el.classList.remove("is-floating"));
+    };
+  }, []);
+
   useEffect(() => {
     if (typeof window === "undefined" || typeof IntersectionObserver === "undefined") return;
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)");

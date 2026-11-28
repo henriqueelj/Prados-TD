@@ -16,6 +16,8 @@ import { Route as OndeComprarRouteImport } from './routes/onde-comprar'
 import { Route as PRouteImport } from './routes/p'
 import { Route as ProdutosRouteImport } from './routes/produtos'
 import { Route as RestaurantesRouteImport } from './routes/restaurantes'
+import { Route as FidelidadeIndexRouteImport } from './routes/fidelidade.index'
+import { Route as FidelidadeBalcaoRouteImport } from './routes/fidelidade.balcao'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,6 +54,16 @@ const RestaurantesRoute = RestaurantesRouteImport.update({
   path: '/restaurantes',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FidelidadeIndexRoute = FidelidadeIndexRouteImport.update({
+  id: '/fidelidade/',
+  path: '/fidelidade/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FidelidadeBalcaoRoute = FidelidadeBalcaoRouteImport.update({
+  id: '/fidelidade/balcao',
+  path: '/fidelidade/balcao',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -61,6 +73,8 @@ export interface FileRoutesByFullPath {
   '/p': typeof PRoute
   '/produtos': typeof ProdutosRoute
   '/restaurantes': typeof RestaurantesRoute
+  '/fidelidade/balcao': typeof FidelidadeBalcaoRoute
+  '/fidelidade/': typeof FidelidadeIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -70,6 +84,8 @@ export interface FileRoutesByTo {
   '/p': typeof PRoute
   '/produtos': typeof ProdutosRoute
   '/restaurantes': typeof RestaurantesRoute
+  '/fidelidade/balcao': typeof FidelidadeBalcaoRoute
+  '/fidelidade': typeof FidelidadeIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -80,6 +96,8 @@ export interface FileRoutesById {
   '/p': typeof PRoute
   '/produtos': typeof ProdutosRoute
   '/restaurantes': typeof RestaurantesRoute
+  '/fidelidade/balcao': typeof FidelidadeBalcaoRoute
+  '/fidelidade/': typeof FidelidadeIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -91,6 +109,8 @@ export interface FileRouteTypes {
     | '/p'
     | '/produtos'
     | '/restaurantes'
+    | '/fidelidade/balcao'
+    | '/fidelidade/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -100,6 +120,8 @@ export interface FileRouteTypes {
     | '/p'
     | '/produtos'
     | '/restaurantes'
+    | '/fidelidade/balcao'
+    | '/fidelidade'
   id:
     | '__root__'
     | '/'
@@ -109,6 +131,8 @@ export interface FileRouteTypes {
     | '/p'
     | '/produtos'
     | '/restaurantes'
+    | '/fidelidade/balcao'
+    | '/fidelidade/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -119,6 +143,8 @@ export interface RootRouteChildren {
   PRoute: typeof PRoute
   ProdutosRoute: typeof ProdutosRoute
   RestaurantesRoute: typeof RestaurantesRoute
+  FidelidadeBalcaoRoute: typeof FidelidadeBalcaoRoute
+  FidelidadeIndexRoute: typeof FidelidadeIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -172,6 +198,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RestaurantesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/fidelidade/': {
+      id: '/fidelidade/'
+      path: '/fidelidade'
+      fullPath: '/fidelidade/'
+      preLoaderRoute: typeof FidelidadeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fidelidade/balcao': {
+      id: '/fidelidade/balcao'
+      path: '/fidelidade/balcao'
+      fullPath: '/fidelidade/balcao'
+      preLoaderRoute: typeof FidelidadeBalcaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -183,6 +223,8 @@ const rootRouteChildren: RootRouteChildren = {
   PRoute: PRoute,
   ProdutosRoute: ProdutosRoute,
   RestaurantesRoute: RestaurantesRoute,
+  FidelidadeBalcaoRoute: FidelidadeBalcaoRoute,
+  FidelidadeIndexRoute: FidelidadeIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

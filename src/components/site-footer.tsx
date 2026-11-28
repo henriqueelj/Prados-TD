@@ -22,7 +22,9 @@ export function SiteFooter() {
           <ul>
             {site.navigation.map((item) => (
               <li key={item.to}>
-                <Link to={item.to}>{item.label}</Link>
+                <Link to={item.to} className={item.to === "/" ? "footer-home" : undefined}>
+                  {item.label}
+                </Link>
               </li>
             ))}
           </ul>

@@ -13,10 +13,13 @@ function makeRouter() {
 // Match routes without running loaders or rendering: loaders may need a server or
 // network the test run lacks, and jsdom never loads the stylesheets React waits on.
 describe("App routing", () => {
-  it.each(["/", "/produtos", "/avaliacoes", "/contato", "/p"])("matches a page for %s", (path) => {
-    const matches = makeRouter().matchRoutes(path);
-    expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
-  });
+  it.each(["/", "/produtos", "/avaliacoes", "/contato", "/p", "/fidelidade", "/fidelidade/balcao"])(
+    "matches a page for %s",
+    (path) => {
+      const matches = makeRouter().matchRoutes(path);
+      expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
+    },
+  );
 
   it.each(["/blog", "/pomares", "/quem-somos", "/privacidade", "/como-fazemos"])(
     "%s não existe mais",
@@ -30,7 +33,9 @@ describe("App routing", () => {
     expect(site.navigation.map((item) => item.label)).toEqual([
       "Produtos",
       "Avaliações",
+      "Página principal",
       "Contato",
+      "Fidelidade",
     ]);
     const router = makeRouter();
     expect(site.navigation.map((item) => item.to)).not.toContain("/restaurantes");

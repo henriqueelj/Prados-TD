@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { CatalogHeader } from "@/components/catalog-header";
 import { IllustrationSlot } from "@/components/illustration-slot";
 import { JuiceGrid } from "@/components/juice-grid";
+import { LoyaltyStrip } from "@/components/loyalty/loyalty-strip";
 import { PageShell } from "@/components/page-shell";
 import { PhotoBand } from "@/components/photo-band";
 import { RatingBadge } from "@/components/rating-badge";
@@ -53,7 +54,7 @@ function Index() {
               </Button>
             </div>
           </div>
-          <div className="hero-art">
+          <div className="hero-art" data-float>
             <div className="hero-disc parallax-slow" aria-hidden="true" />
             <div className="hero-copo parallax">
               <IllustrationSlot name="hero" />
@@ -144,6 +145,9 @@ function Index() {
         </section>
       </div>
 
+      {/* 3b. Programa de fidelidade (demonstração) */}
+      <LoyaltyStrip />
+
       {/* 4. Como fazemos + ilustração */}
       <section id={home.process.id} className="section split-block" aria-labelledby="process-title">
         <div className="split-text">
@@ -171,10 +175,12 @@ function Index() {
       <PhotoBand name="orchard" side="right">
         <h2 className="photo-band-title">{home.band.title}</h2>
         <p>{home.band.text}</p>
-        <a className="btn-forest" href={`#${home.process.id}`}>
-          {home.band.cta}
-          <ArrowRight aria-hidden="true" />
-        </a>
+        <Button asChild variant="prados" size="pill" className="band-cta">
+          <a href={tasting} target="_blank" rel="noopener noreferrer">
+            {home.band.cta}
+            <ArrowUpRight aria-hidden="true" />
+          </a>
+        </Button>
       </PhotoBand>
 
       {/* 6. Avaliações (no lugar de "Onde comprar") + onde estamos */}

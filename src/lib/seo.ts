@@ -12,9 +12,11 @@ type HeadInput = {
   path: string;
   /** Usa o título exatamente como informado (sem " | Marca"). */
   fullTitle?: boolean;
+  /** Páginas só de demonstração: pede aos buscadores para não indexar. */
+  noindex?: boolean;
 };
 
-export function pageHead({ title, description, path, fullTitle }: HeadInput) {
+export function pageHead({ title, description, path, fullTitle, noindex }: HeadInput) {
   const fullTitleText = fullTitle ? title : `${title} | ${site.name}`;
   const url = absoluteUrl(path);
   const imageUrl = absoluteUrl(site.ogImage.src);
@@ -22,6 +24,7 @@ export function pageHead({ title, description, path, fullTitle }: HeadInput) {
     meta: [
       { title: fullTitleText },
       { name: "description", content: description },
+      ...(noindex ? [{ name: "robots", content: "noindex, nofollow" }] : []),
       { property: "og:title", content: fullTitleText },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, ArrowUpRight } from "lucide-react";
+import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -13,6 +13,27 @@ import { BrandLogo } from "@/components/brand-logo";
 import { site } from "@/lib/site-config";
 import { whatsappLink } from "@/lib/whatsapp";
 
+type NavItem = (typeof site.navigation)[number];
+
+const homeIndex = site.navigation.findIndex((item) => item.to === "/");
+const home: NavItem | undefined = site.navigation[homeIndex];
+const before = homeIndex < 0 ? [...site.navigation] : site.navigation.slice(0, homeIndex);
+const after = homeIndex < 0 ? [] : site.navigation.slice(homeIndex + 1);
+
+function renderNavLink(item: NavItem) {
+  return (
+    <Link
+      key={item.to}
+      to={item.to}
+      className={item.to === "/" ? "nav-link nav-link-home" : "nav-link"}
+      activeProps={{ "aria-current": "page" }}
+      {...(item.to === "/" ? { activeOptions: { exact: true } } : {})}
+    >
+      {item.label}
+    </Link>
+  );
+}
+
 export function PradosHeader() {
   return (
     <header className="site-header">
@@ -21,32 +42,12 @@ export function PradosHeader() {
           <BrandLogo />
         </Link>
         <nav className="desktop-nav" aria-label="Menu principal">
-          {site.navigation.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              className="nav-link"
-              activeProps={{ "aria-current": "page" }}
-            >
-              {item.label}
-            </Link>
-          ))}
+          {/* "Página principal" no centro: grupos de mesmo peso dos dois lados (grid 1fr auto 1fr) */}
+          <div className="nav-group">{before.map(renderNavLink)}</div>
+          {home && renderNavLink(home)}
+          <div className="nav-group">{after.map(renderNavLink)}</div>
         </nav>
         <div className="header-actions">
-          <Button asChild variant="prados" className="header-order h-11 px-5 text-xs font-semibold">
-            <a
-              href={whatsappLink(site.messages.tasting)}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${site.cta.tasting} pelo WhatsApp`}
-            >
-              <span className="cta-long">{site.cta.tasting}</span>
-              <span className="cta-short" aria-hidden="true">
-                Degustação
-              </span>
-              <ArrowUpRight className="size-3.5" aria-hidden="true" />
-            </a>
-          </Button>
           <Sheet>
             <SheetTrigger asChild>
               <Button className="mobile-menu" variant="ghost" size="icon" aria-label="Abrir menu">
@@ -63,8 +64,11 @@ export function PradosHeader() {
                   <SheetClose key={item.to} asChild>
                     <Link
                       to={item.to}
-                      className="mobile-nav-link"
+                      className={
+                        item.to === "/" ? "mobile-nav-link mobile-nav-link-home" : "mobile-nav-link"
+                      }
                       activeProps={{ "aria-current": "page" }}
+                      {...(item.to === "/" ? { activeOptions: { exact: true } } : {})}
                     >
                       {item.label}
                     </Link>
