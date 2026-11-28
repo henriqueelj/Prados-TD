@@ -178,7 +178,8 @@
 }
 @media (max-width: 639px) {
   :root {
-    --header-h: 78px;
+    /* altura real do header no mobile: logo + 2 × 20 px de padding + 1 px de borda */
+    --header-h: calc(var(--logo-h) + 41px);
     --logo-h: 44px;
     --section-y: 48px;
   }
@@ -2487,5 +2488,59 @@ button:focus-visible,
   .hero-copo:active {
     scale: none !important;
     rotate: none !important;
+  }
+}
+
+/* ================= Mobile (320–639 px): hero e botão flutuante =================
+   - topo: o padding do <main> já usa --header-h, agora igual à altura real do header;
+   - botões do hero empilhados, centralizados, de mesma largura e altura (área de toque ≥ 48 px);
+   - respiro entre o último botão e o círculo da ilustração, e ilustração um pouco menor;
+   - WhatsApp flutuante menor, com 16 px de margem (respeitando a área segura do aparelho). */
+@media (max-width: 639px) {
+  #avaliacoes,
+  #como-fazemos {
+    scroll-margin-top: calc(var(--header-h) + 16px);
+  }
+  .hero {
+    row-gap: 0;
+  }
+  .hero .hero-actions {
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .hero .hero-actions > a {
+    width: 100%;
+    max-width: 320px;
+    min-height: 48px;
+    height: 56px;
+    justify-content: center;
+  }
+  .hero-art {
+    /* ~88% do tamanho anterior; o disco mede 1,3 × --copo-h, no máximo ~320 px */
+    --copo-h: clamp(194px, 51vw, 246px);
+    /* o disco sobe 0,15 × --copo-h acima da arte: soma-se ~40 px de respiro até o botão */
+    margin-top: calc(var(--copo-h) * 0.15 + 52px);
+    justify-content: center;
+  }
+  /* disco centralizado atrás do copo (no desktop ele fica à direita) */
+  .hero-disc {
+    right: auto;
+    left: 50%;
+    margin-left: calc(var(--copo-h) * -0.65);
+  }
+  .whatsapp-float {
+    width: 48px;
+    height: 48px;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .whatsapp-float svg {
+    width: 24px;
+    height: 24px;
+  }
+  /* o último conteúdo (rodapé) nunca fica coberto pelo botão flutuante */
+  .site-footer {
+    padding-bottom: calc(32px + 48px + 16px + env(safe-area-inset-bottom));
   }
 }
