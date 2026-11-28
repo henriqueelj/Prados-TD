@@ -36,13 +36,13 @@ function dom(markup: string): HTMLElement {
 describe("Catálogo (grid de sucos)", () => {
   it("tem uma célula por item, com os mesmos tamanhos e preços de delivery", () => {
     expect(site.products.map((p) => [p.id, p.size, p.price])).toEqual([
-      ["laranja-300ml", "300 ml", 8.75],
-      ["laranja-1l", "1 litro", 20.25],
-      ["laranja-2l", "2 litros", 35.1],
-      ["laranja-3-2l", "3,2 litros", 55.35],
-      ["laranja-5l", "5 litros", 67.5],
-      ["goiaba-1l", "1 litro", 20.25],
-      ["caju-1l", "1 litro", 20.25],
+      ["laranja-300ml", "300 ml", 6.5],
+      ["laranja-1l", "1 litro", 16],
+      ["laranja-2l", "2 litros", 27],
+      ["laranja-3-2l", "3,2 litros", 41],
+      ["laranja-5l", "5 litros", 58.5],
+      ["goiaba-1l", "1 litro", 16],
+      ["caju-1l", "1 litro", 16],
     ]);
   });
 
@@ -72,15 +72,15 @@ describe("Catálogo (grid de sucos)", () => {
   });
 
   it("formata preços em reais", () => {
-    expect(money(8.75)).toBe("R$ 8,75");
-    expect(money(67.5)).toBe("R$ 67,50");
+    expect(money(6.5)).toBe("R$ 6,50");
+    expect(money(58.5)).toBe("R$ 58,50");
   });
 
   it("showPrices = true mostra preços, rótulo de delivery e nota de atacado", () => {
     site.showPrices = true;
     const markup = renderToStaticMarkup(<JuiceGrid mode="catalog" />).replace(/\u00a0/g, " ");
     expect(markup).toContain("Preços de delivery (iFood e 99)");
-    for (const price of ["R$ 8,75", "R$ 20,25", "R$ 35,10", "R$ 55,35", "R$ 67,50"]) {
+    for (const price of ["R$ 6,50", "R$ 16,00", "R$ 27,00", "R$ 41,00", "R$ 58,50"]) {
       expect(markup).toContain(price);
     }
     expect(markup).toContain("Tabela de atacado para restaurantes sob consulta");
