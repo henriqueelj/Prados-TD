@@ -59,7 +59,7 @@ export type Platform = "google" | "ifood" | "ninetynine";
 export type Rating = { rating: number | ""; count: number | string; url: string };
 
 const image = (file: string, alt: string, width: number, height: number): SiteImage => ({
-  src: `/images/${file}`,
+  src: `${import.meta.env.BASE_URL}images/${file}`,
   alt,
   width,
   height,
@@ -351,16 +351,16 @@ export const site = {
   // Faixas de foto em largura total. focus = object-position (desktop / celular).
   bands: {
     orchard: {
-      srcSet: "/images/pomar-1600.webp 1600w, /images/pomar-2048.webp 2048w",
-      src: "/images/pomar-1600.webp",
+      srcSet: `${import.meta.env.BASE_URL}images/pomar-1600.webp 1600w, ${import.meta.env.BASE_URL}images/pomar-2048.webp 2048w`,
+      src: `${import.meta.env.BASE_URL}images/pomar-1600.webp`,
       width: 2048,
       height: 768,
       alt: "Vista aérea de pomar de laranjeiras ao entardecer",
       focus: { desktop: "50% 50%", mobile: "42% 50%" },
     },
     breakfast: {
-      srcSet: "/images/cafe-1600.webp 1600w, /images/cafe-2048.webp 2048w",
-      src: "/images/cafe-1600.webp",
+      srcSet: `${import.meta.env.BASE_URL}images/cafe-1600.webp 1600w, ${import.meta.env.BASE_URL}images/cafe-2048.webp 2048w`,
+      src: `${import.meta.env.BASE_URL}images/cafe-1600.webp`,
       width: 2048,
       height: 768,
       alt: "Mesa de madeira ao ar livre, vista de cima, com cesta de laranjas, copos e jarra de suco de laranja, laranjas cortadas, hortelã e pão fatiado",

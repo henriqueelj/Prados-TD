@@ -9,6 +9,8 @@ export const getRouter = () => {
   const router = createRouter({
     routeTree,
     context: { queryClient },
+    // subcaminho do GitHub Pages (BASE_URL termina em "/"; "/" na raiz)
+    basepath: import.meta.env.BASE_URL.replace(/\/$/, "") || "/",
     scrollRestoration: true,
     // Lets Query own freshness; set caching defaults on the QueryClient, not the router.
     defaultPreloadStaleTime: 0,

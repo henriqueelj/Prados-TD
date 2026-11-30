@@ -9,10 +9,25 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+// GitHub Pages: com PAGES_BUILD=1 gera um site 100% estático (SPA) sob o subcaminho BASE_PATH
+// (ex.: /nome-do-repo/). Sem a variável, o build segue o alvo padrão (Lovable/Cloudflare).
+const pages = process.env.PAGES_BUILD === "1";
+const base = pages ? (process.env.BASE_PATH ?? "/") : undefined;
+
 export default defineConfig({
-  tanstackStart: {
-    // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
-    // nitro/vite builds from this
-    server: { entry: "server" },
-  },
+  ...(pages
+    ? {
+        nitro: false as const,
+        vite: { base },
+        tanstackStart: {
+          spa: { enabled: true, prerender: { outputPath: "/index.html" } },
+        },
+      }
+    : {
+        tanstackStart: {
+          // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
+          // nitro/vite builds from this
+          server: { entry: "server" },
+        },
+      }),
 });
